@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>里厚來坐 點餐</title>
+<style>
+:root{--board:#22352e;--board2:#2c443b;--chalk:#f3efe2;--dust:#b4c2b6;--wood:#8a5a34;--paper:#f2eee4;--ink:#26302b;--mute:#626b63;--line:#d5cfbf;--yolk:#f0c75e;--red:#a63d2c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.serif,h1,h2{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif;font-weight:700}
+h1,h2,p{margin:0}.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+.demo{background:var(--yolk);color:#2b2410;text-align:center;font-size:13px;padding:6px 12px}
+.switch{display:flex;background:#16231e}.switch button{flex:1;color:var(--dust);font-size:15px}.switch .on{color:var(--chalk);box-shadow:inset 0 -3px var(--yolk)}
+.board{background:var(--board);color:var(--chalk);border-bottom:10px solid var(--wood);padding:26px 0 28px}
+.board h1{font-size:40px;line-height:1.15;letter-spacing:.06em}.board .sub{color:var(--dust);margin-top:4px}
+.info{font-size:14px;color:var(--dust);margin-top:14px}.info b{color:var(--yolk);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--dust);border-radius:6px;margin-top:20px;overflow:hidden}
+.seg button{color:var(--chalk)}.seg .on{background:var(--chalk);color:var(--board);font-weight:600}
+nav{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:2}
+nav .wrap{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 0;font-size:15px}
+section{padding-top:26px;scroll-margin-top:40px}h2{font-size:23px;padding-bottom:6px}
+.item{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.item>div:first-child{flex:1;min-width:0}
+.item .n{font-weight:600}.item .d{font-size:14px;color:var(--mute)}.price{font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .en{font-size:13px;color:var(--mute)}.slogan{margin-top:12px;font-size:18px;color:var(--yolk)}.rules{margin:18px 0 0;padding:14px 16px;list-style:none;border:1px solid var(--line);border-radius:6px;font-size:15px}.choice{display:block;width:100%;text-align:left;border-top:1px solid var(--line);padding:10px 2px}.choice:active{background:var(--line)}
+.off .n,.off .price{color:var(--mute);text-decoration:line-through}
+.btns{display:flex;gap:8px}.pill{border:1px solid var(--board);border-radius:6px;padding:0 13px;min-width:48px;color:var(--board);background:transparent}
+.pill:active{background:var(--board);color:var(--chalk)}.tag{font-size:14px;color:var(--red)}
+.main{background:var(--board);color:var(--chalk);border-radius:6px;padding:0 18px;width:100%;min-height:50px;font-weight:600}.main:disabled{opacity:.5}
+.bar{position:fixed;inset:auto 0 0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.bar .main{display:flex;justify-content:space-between;align-items:center}
+dialog{border:0;border-radius:10px;padding:20px;width:min(94vw,520px);max-height:88vh;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#16231ecc}
+label{display:block;font-size:14px;color:var(--mute);margin-top:14px}label input,label select,label textarea{display:block;width:100%;min-height:46px;margin-top:4px;border:1px solid #9a9d90;border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:inline-flex;align-items:center;gap:8px;margin-right:20px;color:var(--ink)}.check input{width:20px;min-height:20px;margin:0}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:44px;border:1px solid var(--line);border-radius:6px}.qty span{width:28px;text-align:center}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;border-top:2px solid var(--ink);padding:12px 0;margin-top:4px}
+.err{color:var(--red);min-height:24px;font-size:15px;margin:8px 0}.link{color:var(--mute);width:100%;text-decoration:underline}
+.ticket{text-align:center;padding:36px 0 20px}.ticket .no{font-size:88px;line-height:1.1;color:var(--board)}.ticket .st{font-size:22px;font-weight:700}
+.ah{background:var(--board);color:var(--chalk);padding:14px 0}.ah .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.ah h1{font-size:22px}
+.ah .pill{border-color:var(--dust);color:var(--chalk)}.ah .paused{background:var(--yolk);color:#2b2410;border-color:var(--yolk)}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line)}.tabs button{color:var(--mute)}.tabs .on{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px var(--wood)}
+.order{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px}.order.new{border:2px solid var(--wood)}
+.order .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.order .top b{font-size:22px}.order ul{margin:8px 0;padding:0;list-style:none}.order li{display:flex;justify-content:space-between}
+.note{background:#f8edcb;padding:6px 10px;border-radius:4px;margin:8px 0}.act{display:flex;gap:8px;margin-top:10px}.act .main{flex:1;min-height:44px;width:auto}
+.sum{padding:14px 0 0;color:var(--mute)}.empty{padding:40px 0;text-align:center;color:var(--mute)}.pad{padding-bottom:110px}
+.gate{max-width:360px;margin:60px auto;padding:0 18px}
+</style></head><body>
+<div id="app"></div><dialog id="dlg"></dialog>
+<!--LOGIC--><script src="/logic.js"></script><!--/LOGIC-->
+<script>
+const PREVIEW = window.PREVIEW_STATE || null;
+const $ = (s) => document.querySelector(s), app = $("#app"), dlg = $("#dlg");
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const money = (n) => "$" + Number(n).toLocaleString("en-US");
+const clock = (ms) => new Date(ms + 288e5).toISOString().slice(11, 16);
+async function api(method, path, body) {
+  let status, data;
+  if (PREVIEW) {
+    const r = Logic.handle(PREVIEW, method, path, body, true, Date.now(), () => Math.random().toString(36).slice(2));
+    status = r.status; data = JSON.parse(JSON.stringify(r.data));
+  } else {
+    let r; try { r = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) }); }
+    catch { throw new Error("連線失敗，請再試一次"); }
+    status = r.status; data = await r.json().catch(() => ({}));
+  }
+  if (status !== 200) { const e = new Error(data.error || "發生錯誤"); e.status = status; throw e; }
+  return data;
+}
+let view = location.pathname === "/admin" ? "admin" : "shop";
+let M, type = "內用", cart = [], order = null, A = null, tab = "orders", seen = null, form = {}, busy = false;
+const item = (id) => M.menu.find((m) => m.id === id);
+const pr = (m, t) => Logic.unit(m, type, t);
+const quote = () => Logic.quote(M, type, form.people === "0" ? 0 : null, cart.filter((c) => item(c.id)).map((c) => ({ m: item(c.id), temp: c.t, qty: c.qty })));
+const total = () => quote().total;
+const spec = (t, o) => [t, o].filter(Boolean).length ? `（${esc([t, o].filter(Boolean).join("，"))}）` : "";
+const stop = (m) => !m.on ? "今日售完" : !Logic.served(m, Date.now()) ? m.hours.join("–") + " 供應" : "";
+const buttons = (m) => Logic.optsOf(M, m).length ? `<button class="pill" data-a="pick" data-id="${m.id}" aria-label="選擇 ${esc(m.name)}">選擇</button>` : (m.temps.length ? m.temps : [""]).map((t) => `<button class="pill" data-a="add" data-id="${m.id}" data-t="${t}" data-o="" aria-label="加入 ${esc(m.name)} ${t}">${t || "加入"}</button>`).join("");
+const top_ = () => (M.demo ? `<div class="demo">展示版：非店家正式點餐，不會送出真實訂單</div>` : "") +
+  (PREVIEW ? `<div class="switch"><button data-a="view" data-v="shop" class="${view === "shop" ? "on" : ""}">客人點餐</button><button data-a="view" data-v="admin" class="${view === "admin" ? "on" : ""}">店家後台</button></div>` : "");
+
+function shop() {
+  if (order) return ticket();
+  const s = M.shop, days = "日一二三四五六";
+  app.innerHTML = top_() + `<header class="board"><div class="wrap"><h1>${esc(s.name)}</h1><p class="sub">${esc(s.sub)}</p>${s.slogan ? `<p class="slogan serif">${esc(s.slogan)}</p>` : ""}
+  <p class="info"><b>${esc(M.state.text)}</b>　${s.open}–${s.close}，週${s.closedDays.map((d) => days[d]).join("、")}公休<br>${esc(s.address)}　${esc(s.phone)}</p>
+  <div class="seg">${["內用", "外帶"].map((t) => `<button data-a="type" data-v="${t}" aria-pressed="${t === type}" class="${t === type ? "on" : ""}">${t}</button>`).join("")}</div></div></header>
+  <nav><div class="wrap">${M.categories.map((c, i) => `<a href="#c${i}">${esc(c)}</a>`).join("")}</div></nav>
+  <main class="wrap pad">${s.rules ? `<ul class="rules">${s.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}${M.categories.map((c, i) => `<section id="c${i}"><h2>${esc(c)}</h2>${M.menu.filter((m) => m.cat === c).map((m) => `<div class="item ${m.on ? "" : "off"}"><div><div class="n">${esc(m.name)}</div>${m.en ? `<div class="en" lang="en">${esc(m.en)}</div>` : ""}${m.desc ? `<div class="d">${esc(m.desc)}</div>` : ""}<div class="price">${money(pr(m))}${m.ice && m.temps.includes("冰") ? `　冰 ${money(pr(m, "冰"))}` : ""}</div></div>
+    ${stop(m) ? `<span class="tag">${stop(m)}</span>` : `<div class="btns">${buttons(m)}</div>`}</div>`).join("") || `<p class="d">今天沒有供應</p>`}</section>`).join("")}</main>` +
+  (cart.length ? `<div class="bar"><div class="wrap"><button class="main" data-a="cart"><span>看點單（${cart.reduce((n, c) => n + c.qty, 0)}）</span><span>${money(total())}</span></button></div></div>` : "");
+}
+function keep() { dlg.querySelectorAll("[name]").forEach((e) => { form[e.name] = e.value; }); }
+function cartDlg(err) {
+  if (!cart.length) { dlg.close(); return shop(); }
+  const v = (k) => esc(form[k] || "");
+  dlg.innerHTML = `<h2>你的點單</h2>${cart.map((c, i) => { const m = item(c.id); return m ? `<div class="item"><div><div class="n">${esc(m.name)}${spec(c.t, c.o)}</div><div class="price">${money(pr(m, c.t) * c.qty)}${m.bean ? "　咖啡豆" : ""}${m.on ? "" : `　<span class="tag">已售完</span>`}</div></div><div class="qty"><button data-a="dec" data-i="${i}" aria-label="減少">−</button><span>${c.qty}</span><button data-a="inc" data-i="${i}" aria-label="增加">＋</button></div></div>` : ""; }).join("")}
+  ${quote().discount ? `<div class="item"><div>內用購豆 9 折</div><span class="price">−${money(quote().discount)}</span></div>` : ""}<div class="total"><span>${type}合計</span><span>${money(total())}</span></div>
+  ${type === "內用" ? `<div class="row"><label>人數<select name="people" id="people"><option value="">請選擇</option>${[1,2,3,4,5,6,7,8,9,10].map((n) => `<option value="${n}" ${form.people === String(n) ? "selected" : ""}>${n} 位</option>`).join("")}<option value="0" ${form.people === "0" ? "selected" : ""}>同桌加點</option></select></label><label>桌號<select name="table"><option value="">請選擇</option>${M.shop.tables.map((t) => `<option ${form.table === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label></div>` :
+  `<div class="row"><label>稱呼<input name="name" maxlength="20" value="${v("name")}"></label><label>手機末三碼<input name="tail" inputmode="numeric" maxlength="3" value="${v("tail")}"></label></div>`}
+  <label>備註（選填）<textarea name="note" rows="2" maxlength="100">${v("note")}</textarea></label>
+  <p class="err" role="alert">${esc(err || "")}</p><button class="main" data-a="send">送出點單，到櫃台付款</button><button class="link" data-a="close">繼續選</button>`;
+  if (!dlg.open) dlg.showModal();
+}
+function ticket() {
+  const t = { 新訂單: "請先到櫃台付款，付款後開始製作", 製作中: "製作中", 可取餐: order.type === "內用" ? "準備送上" : "可以取餐了", 已完成: "已完成，謝謝光臨", 已取消: "訂單已取消，請洽櫃台" }[order.status];
+  app.innerHTML = top_() + `<main class="wrap"><div class="ticket"><p>你的號碼</p><div class="no serif">${order.no}</div><p class="st" role="status">${t}</p><p>${order.type === "內用" ? "桌號 " + esc(order.table) : esc(order.name) + "，手機末三碼 " + esc(order.tail)}</p></div>
+  ${order.items.map((i) => `<div class="item"><div>${esc(i.name)}${spec(i.temp, i.opt)}${i.bean ? " 咖啡豆" : ""} × ${i.qty}</div><span class="price">${money(i.price * i.qty)}</span></div>`).join("")}
+  ${order.discount ? `<div class="item"><div>內用購豆 9 折</div><span class="price">−${money(order.discount)}</span></div>` : ""}<div class="total"><span>合計</span><span>${money(order.total)}</span></div><button class="link" data-a="again">再點一單</button></main>`;
+}
+const NEXT = { 新訂單: ["製作中", "已收款，開始製作"], 製作中: ["可取餐", "做好了"], 可取餐: ["已完成", "完成"] };
+function admin() {
+  if (!A) return void (app.innerHTML = top_() + `<form class="gate" id="login"><h1>店家後台</h1><label>密碼<input type="password" name="password" autocomplete="current-password" required></label><p class="err" role="alert"></p><button class="main">登入</button></form>`);
+  const live = A.orders.filter((o) => NEXT[o.status]), done = A.orders.filter((o) => !NEXT[o.status]).reverse();
+  const sum = A.orders.filter((o) => o.status === "已完成" && o.day === A.day).reduce((n, o) => n + o.total, 0);
+  const card = (o) => `<article class="order ${o.status === "新訂單" ? "new" : ""}"><div class="top"><b>${o.no} 號</b><span>${o.type} ${o.type === "內用" ? esc(o.table) + (/^\d+$/.test(o.table) ? " 桌" : "") + (o.people ? `，${o.people} 位` : "，加點") : esc(o.name) + " " + esc(o.tail)}</span><span>${clock(o.at)}</span></div>
+  <ul>${o.items.map((i) => `<li><span>${esc(i.name)}${spec(i.temp, i.opt)}${i.bean ? " 咖啡豆" : ""} × ${i.qty}</span><span class="price">${money(i.price * i.qty)}</span></li>`).join("")}${o.discount ? `<li><span>內用購豆 9 折</span><span class="price">−${money(o.discount)}</span></li>` : ""}</ul>${o.note ? `<div class="note">${esc(o.note)}</div>` : ""}
+  <div class="top"><span>${o.status}</span><strong>${money(o.total)}</strong></div>${NEXT[o.status] ? `<div class="act"><button class="main" data-a="st" data-id="${o.id}" data-v="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button><button class="pill" data-a="cancel" data-id="${o.id}" data-no="${o.no}">取消</button></div>` : ""}</article>`;
+  app.innerHTML = top_() + `<header class="ah"><div class="wrap"><h1>店家後台</h1><button class="pill ${A.paused ? "paused" : ""}" data-a="pause">${A.paused ? "已暫停，恢復接單" : "暫停接單"}</button></div></header>
+  <main class="wrap pad"><div class="tabs"><button data-a="tab" data-v="orders" class="${tab === "orders" ? "on" : ""}">訂單（${live.length}）</button><button data-a="tab" data-v="menu" class="${tab === "menu" ? "on" : ""}">今日菜單</button></div>` +
+  (tab === "orders" ? `<p class="sum">今日已完成 ${money(sum)}</p>${live.map(card).join("") || `<p class="empty">目前沒有待處理的訂單</p>`}${done.length ? `<section><h2>已結束</h2>${done.map(card).join("")}</section>` : ""}` :
+  `<p style="margin-top:16px"><button class="main" data-a="edit">新增品項</button></p>${M.categories.map((c) => `<section><h2>${esc(c)}</h2>${M.menu.filter((m) => m.cat === c).map((m) => `<div class="item ${m.on ? "" : "off"}"><div><div class="n">${esc(m.name)}</div><div class="d">內用 ${money(m.price)}　外帶 ${money(m.takeout)}</div></div><div class="btns"><button class="pill" data-a="toggle" data-id="${m.id}">${m.on ? "設為售完" : "恢復供應"}</button><button class="pill" data-a="edit" data-id="${m.id}">編輯</button></div></div>`).join("")}</section>`).join("")}`) + `</main>`;
+}
+function editDlg(id) {
+  const m = item(id) || { name: "", desc: "", price: "", takeout: "", temps: [], en: "", ice: 0, opts: [], drink: false, bean: false, cat: M.categories[0], on: true };
+  dlg.innerHTML = `<form id="item" data-id="${id || ""}" data-on="${m.on}"><h2>${id ? "編輯品項" : "新增品項"}</h2><label>品名<input name="name" maxlength="40" required value="${esc(m.name)}"></label><label>英文名（選填）<input name="en" maxlength="60" value="${esc(m.en || "")}"></label><label>說明（選填）<input name="desc" maxlength="60" value="${esc(m.desc)}"></label>
+  <label>分類<select name="cat">${M.categories.map((c) => `<option ${c === m.cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+  <div class="row"><label>內用價<input name="price" type="number" min="0" step="1" inputmode="numeric" required value="${m.price}"></label><label>外帶價<input name="takeout" type="number" min="0" step="1" inputmode="numeric" required value="${m.takeout}"></label></div>
+  <div>${["熱", "冰"].map((t) => `<label class="check"><input type="checkbox" name="temps" value="${t}" ${m.temps.includes(t) ? "checked" : ""}>可做${t}的</label>`).join("")}</div>
+  <label>冰的加價<input name="ice" type="number" min="0" step="1" inputmode="numeric" value="${m.ice || 0}"></label>
+  ${m.optsFrom ? "" : `<label>客人必選的選項（用、分開，沒有就留空）<input name="opts" value="${esc((m.opts || []).join("、"))}"></label>`}
+  <div><label class="check"><input type="checkbox" name="drink" ${m.drink ? "checked" : ""}>算入低消飲品</label><label class="check"><input type="checkbox" name="bean" ${m.bean ? "checked" : ""}>咖啡豆，內用 9 折</label></div>
+  <p class="err" role="alert"></p><button class="main">儲存</button>${id ? `<button type="button" class="link" data-a="remove" data-id="${id}" data-n="${esc(m.name)}">刪除品項</button>` : ""}<button type="button" class="link" data-a="close">取消</button></form>`;
+  dlg.showModal();
+}
+function beep() { try { const c = new AudioContext(), o = c.createOscillator(); o.frequency.value = 880; o.connect(c.destination); o.start(); o.stop(c.currentTime + .25); setTimeout(() => c.close(), 500); } catch {} }
+const draw = () => { const y = scrollY; view === "admin" ? admin() : shop(); scrollTo(0, y); };
+async function load() {
+  M = await api("GET", "/api/menu");
+  if (view === "admin") {
+    try {
+      A = await api("GET", "/api/admin/data");
+      const ids = A.orders.map((o) => o.id);
+      if (seen && ids.some((i) => !seen.has(i))) beep();
+      seen = new Set(ids);
+    } catch (e) { if (e.status === 401) A = null; else throw e; }
+  } else if (order) order = await api("GET", "/api/orders/" + order.id);
+}
+const act = {
+  view: async (d) => { view = d.v; await load(); draw(); scrollTo(0, 0); },
+  type: (d) => { type = d.v; draw(); },
+  add: (d) => { const c = cart.find((x) => x.id === d.id && x.t === d.t && x.o === d.o); c ? c.qty < 20 && c.qty++ : cart.push({ id: d.id, t: d.t, o: d.o, qty: 1 }); if (dlg.open) dlg.close(); draw(); },
+  pick: (d) => { const m = item(d.id); dlg.innerHTML = `<h2>${esc(m.name)}</h2>${Logic.optsOf(M, m).map((o) => `<button class="choice" data-a="add" data-id="${m.id}" data-t="" data-o="${esc(o)}">${esc(o)}</button>`).join("")}<button class="link" data-a="close">取消</button>`; dlg.showModal(); },
+  cart: () => cartDlg(), close: () => { if (view === "shop") keep(); dlg.close(); draw(); },
+  inc: (d) => { keep(); if (cart[d.i].qty < 20) cart[d.i].qty++; cartDlg(); },
+  dec: (d) => { keep(); if (--cart[d.i].qty < 1) cart.splice(d.i, 1); cartDlg(); },
+  send: async () => {
+    keep();
+    try { order = await api("POST", "/api/orders", { type, ...form, items: cart.map((c) => ({ id: c.id, temp: c.t, opt: c.o, qty: c.qty })) }); }
+    catch (e) { M = await api("GET", "/api/menu").catch(() => M); cart = cart.filter((c) => item(c.id)); return cartDlg(e.message); }
+    cart = []; form.note = ""; form.people = ""; dlg.close(); draw(); scrollTo(0, 0);
+  },
+  again: async () => { order = null; await load(); draw(); },
+  tab: (d) => { tab = d.v; draw(); },
+  pause: async () => { await api("POST", "/api/admin/pause", { paused: !A.paused }); await load(); draw(); },
+  st: async (d) => { await api("POST", "/api/admin/status", { id: d.id, status: d.v }); await load(); draw(); },
+  cancel: (d) => ask(`取消 ${d.no} 號訂單？`, "取消訂單", "/api/admin/status", { id: d.id, status: "已取消" }),
+  toggle: async (d) => { await api("POST", "/api/admin/toggle", { id: d.id }); await load(); draw(); },
+  edit: (d) => editDlg(d.id),
+  remove: (d) => ask(`刪除「${d.n}」？`, "刪除", "/api/admin/remove", { id: d.id }),
+  yes: async () => { await api("POST", ...pending); dlg.close(); await load(); draw(); },
+};
+let pending;
+function ask(q, yes, path, body) { pending = [path, body]; dlg.innerHTML = `<h2>${esc(q)}</h2><p class="err" role="alert"></p><button class="main" data-a="yes">${yes}</button><button class="link" data-a="close">返回</button>`; if (!dlg.open) dlg.showModal(); }
+const fail = (e) => { const p = dlg.open ? dlg.querySelector(".err") : app.querySelector(".err"); if (p) p.textContent = e.message; else alert(e.message); };
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b || busy) return;
+  busy = true; try { await act[b.dataset.a](b.dataset); } catch (x) { fail(x); } finally { busy = false; }
+});
+document.addEventListener("submit", async (e) => {
+  e.preventDefault(); if (busy) return; busy = true;
+  const f = e.target, d = new FormData(f);
+  try {
+    if (f.id === "login") { await api("POST", "/api/login", { password: d.get("password") }); await load(); draw(); }
+    if (f.id === "item") { await api("POST", "/api/admin/item", { id: f.dataset.id, name: d.get("name"), desc: d.get("desc"), cat: d.get("cat"), price: +d.get("price"), takeout: +d.get("takeout"), temps: d.getAll("temps"), en: d.get("en"), ice: +d.get("ice"), drink: d.has("drink"), bean: d.has("bean"), opts: (d.get("opts") || "").split(/[、,，]/), on: f.dataset.on === "true" }); dlg.close(); await load(); draw(); }
+  } catch (x) { fail(x); } finally { busy = false; }
+});
+document.addEventListener("change", (e) => { if (e.target.id === "people") { keep(); cartDlg(); } });
+// 錨點在預覽框內也能捲動
+document.addEventListener("click", (e) => { const a = e.target.closest('nav a'); if (a) { e.preventDefault(); $(a.getAttribute("href")).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } });
+setInterval(async () => { if (busy || dlg.open || (view === "admin" ? !A : !order)) return; try { await load(); if (!busy && !dlg.open) draw(); } catch {} }, 8000);
+load().then(draw).catch((e) => { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; });
+</script></body></html>
