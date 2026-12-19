@@ -12,17 +12,17 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 h1,h2,p{margin:0}.wrap{max-width:680px;margin:0 auto;padding:0 18px}
 .demo{background:var(--yolk);color:#2b2410;text-align:center;font-size:13px;padding:6px 12px}
 .switch{display:flex;background:#24160d}.switch button{flex:1;color:var(--dust);font-size:15px}.switch .on{color:var(--chalk);box-shadow:inset 0 -3px var(--yolk)}
-.board{background:var(--board);color:var(--chalk);border-bottom:10px solid var(--wood);padding:26px 0 28px}
-.board h1{font-size:40px;line-height:1.15;letter-spacing:.06em}.board .sub{color:var(--dust);margin-top:4px}
-.info{font-size:14px;color:var(--dust);margin-top:14px}.info b{color:var(--yolk);font-weight:600}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--dust);border-radius:6px;margin-top:20px;overflow:hidden}
+.board{background:var(--board);color:var(--chalk);border-bottom:6px solid var(--wood);padding:18px 0 18px}
+.board h1{font-size:34px;line-height:1.15;letter-spacing:.05em}.board .sub{color:var(--dust);font-size:15px;margin-top:2px}.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.state{flex:none;border:1px solid var(--yolk);color:var(--yolk);border-radius:6px;padding:3px 10px;font-size:14px}
+.info{font-size:14px;color:var(--dust);margin-top:10px}.info a{color:inherit}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--dust);border-radius:6px;margin-top:14px;overflow:hidden}
 .seg button{color:var(--chalk)}.seg .on{background:var(--chalk);color:var(--board);font-weight:600}
 nav{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:2}
-nav .wrap{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 0;font-size:15px}
-section{padding-top:26px;scroll-margin-top:40px}h2{font-size:23px;padding-bottom:6px}
+nav .wrap{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 0;font-size:16px}nav a.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px var(--wood)}
+section{padding-top:24px;scroll-margin-top:36px}h2{font-size:22px;padding-bottom:6px}.tip{font-size:14px;color:var(--mute);margin:-4px 0 8px}
 .item{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.item>div:first-child{flex:1;min-width:0}
 .item .n{font-weight:600}.item .d{font-size:14px;color:var(--mute)}.price{font-variant-numeric:tabular-nums;white-space:nowrap}
-.item .en{font-size:13px;color:var(--mute)}.slogan{margin-top:12px;font-size:18px;color:var(--yolk)}.rules{margin:18px 0 0;padding:14px 16px;list-style:none;border:1px solid var(--line);border-radius:6px;font-size:15px}.choice{display:block;width:100%;text-align:left;border-top:1px solid var(--line);padding:10px 2px}.choice:active{background:var(--line)}
+.item .en{font-size:13px;color:var(--mute)}.slogan{margin-top:8px;font-size:16px;color:var(--yolk)}.buy{position:relative;min-width:74px;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#f8efe0}.buy.in{background:var(--board);color:var(--chalk)}.buy i{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;font-style:normal;text-align:center}.shop .item{min-height:66px;padding:10px 0}.shop .n{line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}.shop .buy:not(.in){background:#f8efe0}@media(min-width:860px){.wrap{max-width:1040px}.slim.wrap{max-width:680px}.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;align-items:start}}.choice{display:block;width:100%;text-align:left;border-top:1px solid var(--line);padding:10px 2px}.choice:active{background:var(--line)}
 .off .n,.off .price{color:var(--mute);text-decoration:line-through}
 .btns{display:flex;gap:8px}.pill{border:1px solid var(--board);border-radius:6px;padding:0 13px;min-width:48px;color:var(--board);background:transparent}
 .pill:active{background:var(--board);color:var(--chalk)}.tag{font-size:14px;color:var(--red)}
@@ -74,19 +74,21 @@ const quote = () => Logic.quote(M, type, form.people === "0" ? 0 : null, cart.fi
 const total = () => quote().total;
 const spec = (t, o) => [t, o].filter(Boolean).length ? `（${esc([t, o].filter(Boolean).join("，"))}）` : "";
 const stop = (m) => !m.on ? "今日售完" : !Logic.served(m, Date.now()) ? m.hours.join("–") + " 供應" : "";
-const buttons = (m) => Logic.optsOf(M, m).length ? `<button class="pill" data-a="pick" data-id="${m.id}" aria-label="選擇 ${esc(m.name)}">選擇</button>` : (m.temps.length ? m.temps : [""]).map((t) => `<button class="pill" data-a="add" data-id="${m.id}" data-t="${t}" data-o="" aria-label="加入 ${esc(m.name)} ${t}">${t || "加入"}</button>`).join("");
+const picked = (id, t) => cart.reduce((n, c) => n + (c.id === id && (t == null || c.t === t) ? c.qty : 0), 0);
+const buy = (m, t, pick) => { const n = picked(m.id, pick ? null : t); return `<button class="pill buy ${n ? "in" : ""}" data-a="${pick ? "pick" : "add"}" data-id="${m.id}" data-t="${t}" data-o="" aria-label="${pick ? "選擇" : "加入"} ${esc(m.name)} ${t} ${money(pr(m, t))}${n ? "，已選 " + n : ""}">${t ? t + " " : pick ? "選 " : "＋ "}${money(pr(m, t))}${n ? `<i>${n}</i>` : ""}</button>`; };
+const buttons = (m) => Logic.optsOf(M, m).length ? buy(m, "", true) : (m.temps.length ? m.temps : [""]).map((t) => buy(m, t)).join("");
 const top_ = () => (M.demo ? `<div class="demo">展示版：非店家正式點餐，不會送出真實訂單</div>` : "") +
   (PREVIEW ? `<div class="switch"><button data-a="view" data-v="shop" class="${view === "shop" ? "on" : ""}">客人點餐</button><button data-a="view" data-v="admin" class="${view === "admin" ? "on" : ""}">店家後台</button></div>` : "");
 
 function shop() {
   if (order) return ticket();
   const s = M.shop, days = "日一二三四五六";
-  app.innerHTML = top_() + `<header class="board"><div class="wrap"><h1>${esc(s.name)}</h1><p class="sub">${esc(s.sub)}</p>${s.slogan ? `<p class="slogan serif">${esc(s.slogan)}</p>` : ""}
-  <p class="info"><b>${esc(M.state.text)}</b>　${s.open}–${s.close}，週${s.closedDays.map((d) => days[d]).join("、")}公休<br>${esc(s.address)}　${esc(s.phone)}</p>
+  app.innerHTML = top_() + `<header class="board"><div class="wrap"><div class="hd"><div><h1>${esc(s.name)}</h1><p class="sub">${esc(s.sub)}</p></div><span class="state">${esc(M.state.text)}</span></div>${s.slogan ? `<p class="slogan serif">${esc(s.slogan)}</p>` : ""}
+  <p class="info">${s.open}–${s.close}，週${s.closedDays.map((d) => days[d]).join("、")}公休　<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a><br>${esc(s.address)}</p>
   <div class="seg">${["內用", "外帶"].map((t) => `<button data-a="type" data-v="${t}" aria-pressed="${t === type}" class="${t === type ? "on" : ""}">${t}</button>`).join("")}</div></div></header>
   <nav><div class="wrap">${M.categories.map((c, i) => `<a href="#c${i}">${esc(c)}</a>`).join("")}</div></nav>
-  <main class="wrap pad">${s.rules ? `<ul class="rules">${s.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}${M.categories.map((c, i) => `<section id="c${i}"><h2>${esc(c)}</h2>${M.menu.filter((m) => m.cat === c).map((m) => `<div class="item ${m.on ? "" : "off"}"><div><div class="n">${esc(m.name)}</div>${m.en ? `<div class="en" lang="en">${esc(m.en)}</div>` : ""}${m.desc ? `<div class="d">${esc(m.desc)}</div>` : ""}<div class="price">${money(pr(m))}${m.ice && m.temps.includes("冰") ? `　冰 ${money(pr(m, "冰"))}` : ""}</div></div>
-    ${stop(m) ? `<span class="tag">${stop(m)}</span>` : `<div class="btns">${buttons(m)}</div>`}</div>`).join("") || `<p class="d">今天沒有供應</p>`}</section>`).join("")}</main>` +
+  <main class="wrap pad shop">${M.categories.map((c, i) => `<section id="c${i}"><h2>${esc(c)}</h2>${(s.tips || {})[c] ? `<p class="tip">${esc(s.tips[c])}</p>` : ""}<div class="grid">${M.menu.filter((m) => m.cat === c).map((m) => `<div class="item ${m.on ? "" : "off"}"><div><div class="n">${esc(m.name)}</div>${m.en ? `<div class="en" lang="en">${esc(m.en)}</div>` : ""}${m.desc ? `<div class="d">${esc(m.desc)}</div>` : ""}</div>
+    ${stop(m) ? `<span class="tag">${stop(m)}</span>` : `<div class="btns">${buttons(m)}</div>`}</div>`).join("") || `<p class="d">今天沒有供應</p>`}</div></section>`).join("")}</main>` +
   (cart.length ? `<div class="bar"><div class="wrap"><button class="main" data-a="cart"><span>看點單（${cart.reduce((n, c) => n + c.qty, 0)}）</span><span>${money(total())}</span></button></div></div>` : "");
 }
 function keep() { dlg.querySelectorAll("[name]").forEach((e) => { form[e.name] = e.value; }); }
@@ -94,7 +96,7 @@ function cartDlg(err) {
   if (!cart.length) { dlg.close(); return shop(); }
   const v = (k) => esc(form[k] || "");
   dlg.innerHTML = `<h2>你的點單</h2>${cart.map((c, i) => { const m = item(c.id); return m ? `<div class="item"><div><div class="n">${esc(m.name)}${spec(c.t, c.o)}</div><div class="price">${money(pr(m, c.t) * c.qty)}${m.bean ? "　咖啡豆" : ""}${m.on ? "" : `　<span class="tag">已售完</span>`}</div></div><div class="qty"><button data-a="dec" data-i="${i}" aria-label="減少">−</button><span>${c.qty}</span><button data-a="inc" data-i="${i}" aria-label="增加">＋</button></div></div>` : ""; }).join("")}
-  ${quote().discount ? `<div class="item"><div>內用購豆 9 折</div><span class="price">−${money(quote().discount)}</span></div>` : ""}<div class="total"><span>${type}合計</span><span>${money(total())}</span></div>
+  ${quote().discount ? `<div class="item"><div>內用購豆 9 折</div><span class="price">−${money(quote().discount)}</span></div>` : ""}${type === "內用" && M.shop.minNote ? `<p class="tip" style="margin:10px 0 0">${esc(M.shop.minNote)}</p>` : ""}<div class="total"><span>${type}合計</span><span>${money(total())}</span></div>
   ${type === "內用" ? `<div class="row"><label>人數<select name="people" id="people"><option value="">請選擇</option>${[1,2,3,4,5,6,7,8,9,10].map((n) => `<option value="${n}" ${form.people === String(n) ? "selected" : ""}>${n} 位</option>`).join("")}<option value="0" ${form.people === "0" ? "selected" : ""}>同桌加點</option></select></label><label>桌號<select name="table"><option value="">請選擇</option>${M.shop.tables.map((t) => `<option ${form.table === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label></div>` :
   `<div class="row"><label>稱呼<input name="name" maxlength="20" value="${v("name")}"></label><label>手機末三碼<input name="tail" inputmode="numeric" maxlength="3" value="${v("tail")}"></label></div>`}
   <label>備註（選填）<textarea name="note" rows="2" maxlength="100">${v("note")}</textarea></label>
@@ -103,7 +105,7 @@ function cartDlg(err) {
 }
 function ticket() {
   const t = { 新訂單: "請先到櫃台付款，付款後開始製作", 製作中: "製作中", 可取餐: order.type === "內用" ? "準備送上" : "可以取餐了", 已完成: "已完成，謝謝光臨", 已取消: "訂單已取消，請洽櫃台" }[order.status];
-  app.innerHTML = top_() + `<main class="wrap"><div class="ticket"><p>你的號碼</p><div class="no serif">${order.no}</div><p class="st" role="status">${t}</p><p>${order.type === "內用" ? "桌號 " + esc(order.table) : esc(order.name) + "，手機末三碼 " + esc(order.tail)}</p></div>
+  app.innerHTML = top_() + `<main class="wrap slim"><div class="ticket"><p>你的號碼</p><div class="no serif">${order.no}</div><p class="st" role="status">${t}</p><p>${order.type === "內用" ? "桌號 " + esc(order.table) : esc(order.name) + "，手機末三碼 " + esc(order.tail)}</p></div>
   ${order.items.map((i) => `<div class="item"><div>${esc(i.name)}${spec(i.temp, i.opt)}${i.bean ? " 咖啡豆" : ""} × ${i.qty}</div><span class="price">${money(i.price * i.qty)}</span></div>`).join("")}
   ${order.discount ? `<div class="item"><div>內用購豆 9 折</div><span class="price">−${money(order.discount)}</span></div>` : ""}<div class="total"><span>合計</span><span>${money(order.total)}</span></div><button class="link" data-a="again">再點一單</button></main>`;
 }
@@ -115,8 +117,8 @@ function admin() {
   const card = (o) => `<article class="order ${o.status === "新訂單" ? "new" : ""}"><div class="top"><b>${o.no} 號</b><span>${o.type} ${o.type === "內用" ? esc(o.table) + (/^\d+$/.test(o.table) ? " 桌" : "") + (o.people ? `，${o.people} 位` : "，加點") : esc(o.name) + " " + esc(o.tail)}</span><span>${clock(o.at)}</span></div>
   <ul>${o.items.map((i) => `<li><span>${esc(i.name)}${spec(i.temp, i.opt)}${i.bean ? " 咖啡豆" : ""} × ${i.qty}</span><span class="price">${money(i.price * i.qty)}</span></li>`).join("")}${o.discount ? `<li><span>內用購豆 9 折</span><span class="price">−${money(o.discount)}</span></li>` : ""}</ul>${o.note ? `<div class="note">${esc(o.note)}</div>` : ""}
   <div class="top"><span>${o.status}</span><strong>${money(o.total)}</strong></div>${NEXT[o.status] ? `<div class="act"><button class="main" data-a="st" data-id="${o.id}" data-v="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button><button class="pill" data-a="cancel" data-id="${o.id}" data-no="${o.no}">取消</button></div>` : ""}</article>`;
-  app.innerHTML = top_() + `<header class="ah"><div class="wrap"><h1>店家後台</h1><button class="pill ${A.paused ? "paused" : ""}" data-a="pause">${A.paused ? "已暫停，恢復接單" : "暫停接單"}</button></div></header>
-  <main class="wrap pad"><div class="tabs"><button data-a="tab" data-v="orders" class="${tab === "orders" ? "on" : ""}">訂單（${live.length}）</button><button data-a="tab" data-v="menu" class="${tab === "menu" ? "on" : ""}">今日菜單</button></div>` +
+  app.innerHTML = top_() + `<header class="ah"><div class="wrap slim"><h1>店家後台</h1><button class="pill ${A.paused ? "paused" : ""}" data-a="pause">${A.paused ? "已暫停，恢復接單" : "暫停接單"}</button></div></header>
+  <main class="wrap slim pad"><div class="tabs"><button data-a="tab" data-v="orders" class="${tab === "orders" ? "on" : ""}">訂單（${live.length}）</button><button data-a="tab" data-v="menu" class="${tab === "menu" ? "on" : ""}">今日菜單</button></div>` +
   (tab === "orders" ? `<p class="sum">今日已完成 ${money(sum)}</p>${live.map(card).join("") || `<p class="empty">目前沒有待處理的訂單</p>`}${done.length ? `<section><h2>已結束</h2>${done.map(card).join("")}</section>` : ""}` :
   `<p style="margin-top:16px"><button class="main" data-a="edit">新增品項</button></p>${M.categories.map((c) => `<section><h2>${esc(c)}</h2>${M.menu.filter((m) => m.cat === c).map((m) => `<div class="item ${m.on ? "" : "off"}"><div><div class="n">${esc(m.name)}</div><div class="d">內用 ${money(m.price)}　外帶 ${money(m.takeout)}</div></div><div class="btns"><button class="pill" data-a="toggle" data-id="${m.id}">${m.on ? "設為售完" : "恢復供應"}</button><button class="pill" data-a="edit" data-id="${m.id}">編輯</button></div></div>`).join("")}</section>`).join("")}`) + `</main>`;
 }
@@ -133,7 +135,18 @@ function editDlg(id) {
   dlg.showModal();
 }
 function beep() { try { const c = new AudioContext(), o = c.createOscillator(); o.frequency.value = 880; o.connect(c.destination); o.start(); o.stop(c.currentTime + .25); setTimeout(() => c.close(), 500); } catch {} }
-const draw = () => { const y = scrollY; view === "admin" ? admin() : shop(); scrollTo(0, y); };
+const draw = () => { const y = scrollY; view === "admin" ? admin() : shop(); scrollTo(0, y); spy(); };
+// 分類列標示目前位置
+let at = -1;
+function spy() {
+  const links = [...document.querySelectorAll("nav a")]; if (!links.length) return;
+  let k = 0; links.forEach((a, i) => { if ($("#c" + i).getBoundingClientRect().top < 80) k = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = links.length - 1;
+  links.forEach((a, i) => a.classList.toggle("on", i === k));
+  const bar = links[k].parentNode, x = links[k].offsetLeft - bar.offsetLeft - 40;
+  if (k !== at || bar.scrollLeft === 0) bar.scrollLeft = x; at = k;
+}
+addEventListener("scroll", spy, { passive: true });
 async function load() {
   M = await api("GET", "/api/menu");
   if (view === "admin") {
