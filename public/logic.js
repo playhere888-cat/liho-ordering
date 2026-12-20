@@ -74,7 +74,7 @@
     const ice = Number(b.ice || 0);
     if (!Number.isInteger(ice) || ice < 0 || ice > 1000) return "冰的加價請填整數";
     if (!s.categories.includes(b.cat)) return "請選擇分類";
-    return { cat: b.cat, name, desc: str(b.desc, 60), price, takeout, temps: ["熱", "冰"].filter((t) => (b.temps || []).includes(t)), on: b.on !== false,
+    return { cat: b.cat, name, desc: str(b.desc, 60), price, takeout, temps: ["熱", "冰"].filter((t) => Array.isArray(b.temps) && b.temps.includes(t)), on: b.on !== false,
       en: str(b.en, 60), ice, drink: !!b.drink, bean: !!b.bean, opts: (Array.isArray(b.opts) ? b.opts : []).map((o) => str(o, 30)).filter(Boolean).slice(0, 20) };
   }
 
