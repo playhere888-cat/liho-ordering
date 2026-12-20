@@ -48,10 +48,17 @@ http.createServer((req, res) => {
       const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
       return send(200, {}, { "Set-Cookie": `sid=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${secure}` });
     }
+    for (const [t, exp] of sessions) if (exp <= now) sessions.delete(t); // 清掉過期的登入
     const sid = (/(?:^|;\s*)sid=([0-9a-f]+)/.exec(req.headers.cookie || "") || [])[1];
     const admin = (sessions.get(sid) || 0) > now;
-    const r = handle(state, req.method, url, body, admin, now, newId);
-    if (req.method === "POST" && r.status === 200) save();
-    send(r.status, r.data);
+    // 任何一筆請求出錯都只回 500，不讓整個伺服器當掉（當掉重啟在免費方案會把訂單清空）
+    try {
+      const r = handle(state, req.method, url, body, admin, now, newId);
+      if (req.method === "POST" && r.status === 200) save();
+      send(r.status, r.data);
+    } catch (e) {
+      console.error("request failed:", req.method, url, e && e.stack || e);
+      send(500, { error: "系統忙碌，請稍後再試" });
+    }
   });
 }).listen(PORT, () => console.log("http://localhost:" + PORT));
