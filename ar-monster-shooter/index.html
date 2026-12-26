@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AR 怪獸槍戰</title>
+<meta name="description" content="開相機，在真實房間裡打怪獸！連線 AR 射擊派對，30 秒一局無腦上頭。">
+<meta property="og:title" content="AR 怪獸槍戰">
+<meta property="og:description" content="開相機打怪獸，30 秒一局，連殺 COMBO！">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#160a2e;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#fff}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:radial-gradient(circle at 50% 30%,#3b1d7a,#160a2e 70%)}
+#fallbackBg{position:fixed;inset:0;display:none;background:linear-gradient(180deg,#2b1660 0%,#4a2380 45%,#1d0f42 46%,#120826 100%)}
+#fallbackBg:before{content:"";position:absolute;left:8%;right:8%;top:18%;height:26%;border:6px solid #6d4bb5;border-radius:14px;background:linear-gradient(180deg,#8fd8ff33,#ffffff11)}
+#fallbackBg:after{content:"🛋️        📺        🪴";position:absolute;left:0;right:0;top:52%;text-align:center;font-size:52px;opacity:.85}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:30}
+.hidden{display:none!important}
+h1{font-size:52px;margin:0;line-height:1.05;text-shadow:0 4px 0 #7c2d12,0 8px 24px #000}
+h1 .ar{color:#7dd3fc}h1 .m{color:#a3e635}h1 .g{color:#fb923c}
+.sub{font-size:19px;font-weight:800;margin:12px 0 4px;color:#fde68a}
+.safe{font-size:15px;color:#e9d5ff;margin:6px 0 18px}
+.bigbtn{border:0;border-radius:999px;padding:20px 54px;font-size:32px;font-weight:900;color:#fff;background:linear-gradient(180deg,#f97316,#dc2626);box-shadow:0 8px 0 #7f1d1d,0 16px 32px #0009;cursor:pointer}
+.bigbtn:active{transform:translateY(5px);box-shadow:0 3px 0 #7f1d1d}
+.ghostbtn{margin-top:16px;border:2px solid #ffffff88;background:#0006;color:#fff;border-radius:999px;padding:12px 26px;font-size:18px;font-weight:800}
+input#name{font-size:22px;font-weight:800;text-align:center;border-radius:16px;border:3px solid #a78bfa;padding:12px;width:min(280px,80vw);margin:14px 0;color:#2e1065}
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none}
+#topbar{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pill{background:#000a;border:2px solid #ffffff55;border-radius:16px;padding:6px 14px;font-weight:900}
+#timer{font-size:30px;color:#fca5a5}
+#score{font-size:26px;color:#fde047}
+#combo{position:absolute;top:92px;left:14px;font-size:40px;font-weight:900;color:#fb923c;text-shadow:0 3px 0 #7c2d12,0 6px 18px #000;transform:rotate(-4deg)}
+#bossbar{position:absolute;top:calc(env(safe-area-inset-top) + 74px);left:50%;transform:translateX(-50%);width:min(300px,72vw);display:none}
+#bossbar .lbl{text-align:center;font-weight:900;text-shadow:0 2px 6px #000}
+#bossbar .track{height:16px;background:#000a;border:2px solid #fff;border-radius:999px;overflow:hidden}
+#bossfill{height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .15s}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border:4px solid #ff3b30;border-radius:50%;box-shadow:0 0 0 2px #fff8,0 0 22px #ff3b3088}
+#cross:before,#cross:after{content:"";position:absolute;background:#ff3b30;left:50%;top:50%}
+#cross:before{width:26px;height:4px;transform:translate(-50%,-50%)}
+#cross:after{width:4px;height:26px;transform:translate(-50%,-50%)}
+#fire{position:absolute;right:22px;bottom:calc(env(safe-area-inset-bottom) + 34px);width:118px;height:118px;border-radius:50%;border:5px solid #fff;background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 65%);color:#fff;font-size:26px;font-weight:900;pointer-events:auto;box-shadow:0 10px 28px #000a;touch-action:none}
+#fire:active{transform:scale(.93)}
+#weapon{position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 40px);font-size:20px}
+#hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;font-size:14px;color:#fffd;text-shadow:0 1px 4px #000}
+.monster{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;filter:drop-shadow(0 10px 14px #000a);z-index:10}
+.monster .face{line-height:1;animation:bob .5s infinite alternate ease-in-out}
+@keyframes bob{from{transform:translateY(-4px) rotate(-3deg)}to{transform:translateY(5px) rotate(3deg)}}
+.monster .tag{font-weight:900;font-size:15px;background:#0009;border-radius:999px;padding:2px 10px;display:inline-block}
+.arrow{position:absolute;z-index:15;font-size:40px;font-weight:900;color:#fde047;text-shadow:0 2px 8px #000;transform:translate(-50%,-50%);pointer-events:none}
+.pop{position:absolute;z-index:25;font-size:34px;font-weight:900;color:#fde047;text-shadow:0 3px 0 #b45309,0 6px 16px #000;transform:translate(-50%,-50%);pointer-events:none;animation:pop .8s forwards}
+@keyframes pop{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-90px}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:26}
+#rank{background:#000000b8;border:3px solid #a78bfa;border-radius:24px;padding:16px 22px;width:min(340px,90vw);font-size:21px;font-weight:800}
+#rank div{display:flex;justify-content:space-between;padding:5px 0}
+#rank .me{color:#fde047;font-size:24px}
+.crown{font-size:76px;line-height:1}
+#modeNote{font-size:15px;color:#ddd6fe;margin-top:12px;max-width:320px}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div id="fallbackBg"></div>
+<div id="flash"></div><div id="stage" style="position:fixed;inset:0;overflow:hidden;z-index:10;pointer-events:none"></div>
+
+<div id="lobby" class="screen">
+  <h1><span class="ar">AR</span> <span class="m">怪獸</span><span class="g">槍戰</span></h1>
+  <div class="sub">開相機，在你的房間打怪獸！</div>
+  <div class="safe">⚠️ 轉身注意周圍，站穩再射</div>
+  <input id="name" maxlength="8" placeholder="你的名字" value="阿皓">
+  <button class="bigbtn" id="startBtn">🔫 開始打怪</button>
+  <button class="ghostbtn" id="noCamBtn">沒相機也能玩</button>
+  <div id="modeNote">按下開始會開相機＋動作感測，轉身瞄準怪獸。30 秒一局，金怪獸 x3、炸彈別打！</div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="pill" id="timer">⏰ 30</div>
+    <div class="pill" id="score">⭐ 0</div>
+  </div>
+  <div id="bossbar"><div class="lbl">👑 BOSS 怪獸王</div><div class="track"><div id="bossfill"></div></div></div>
+  <div id="combo"></div>
+  <div id="cross"></div>
+  <div class="pill" id="weapon">🔫 玩具槍</div>
+  <button id="fire">射擊</button>
+  <div id="hint">轉身找怪獸，準心對準按射擊</div>
+</div>
+
+<div id="result" class="screen hidden">
+  <div class="crown" id="crown">👑</div>
+  <h1 style="font-size:42px" id="resultTitle">冠軍！</h1>
+  <div class="sub" id="resultScore">⭐ 0</div>
+  <div id="rank"></div>
+  <div style="height:18px"></div>
+  <button class="bigbtn" id="againBtn">🔄 再來一局</button>
+  <button class="ghostbtn" id="homeBtn">回大廳</button>
+  <div id="modeNote">連線對戰版開發中，先跟朋友比分數截圖！</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const wrap=a=>((a+540)%360)-180;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let audio=null;
+function beep(f,d=.09,type="square",g=.12){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),gn=audio.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g,audio.currentTime);gn.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(gn).connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}}
+const sShoot=()=>beep(880,.06,"square",.08),sHit=()=>{beep(520,.08);setTimeout(()=>beep(1040,.1),50)},sGold=()=>{[660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.12,"triangle",.15),i*70))},sBomb=()=>beep(120,.35,"sawtooth",.18),sEnd=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.15),i*120))};
+
+const G={state:"lobby",score:0,combo:0,comboT:0,time:30,monsters:[],id:0,viewAz:0,viewEl:0,baseAz:null,baseEl:null,sensor:false,camera:false,weaponUntil:0,lastSpawn:0,bossSpawned:false,kills:0,shots:0};
+const FACES={normal:["👾","👹","👺","🤖","👽"],gold:"🌟",bomb:"💣",boss:"👑"};
+function spawn(type){
+  const az=type==="boss"?G.viewAz+wrap(Math.random()*120-60):wrap(Math.random()*340-170);
+  const m={id:++G.id,type:type||"normal",az,el:Math.random()*50-18,hp:type==="boss"?18:(type==="gold"||type==="bomb")?1:1+Math.floor(Math.random()*2),born:performance.now(),life:type==="gold"?2200:type==="boss"?20000:6500,size:type==="boss"?150:type==="gold"?86:78+Math.random()*36,face:type==="normal"?FACES.normal[Math.floor(Math.random()*FACES.normal.length)]:FACES[type]};
+  const el=document.createElement("div");el.className="monster";el.id="m"+m.id;
+  el.innerHTML=`<div class="face" style="font-size:${m.size}px">${m.face}</div>`+(type==="gold"?'<span class="tag">金怪獸 x3</span>':type==="bomb"?'<span class="tag">別打！</span>':type==="boss"?'<span class="tag">BOSS</span>':"");
+  document.getElementById("stage").appendChild(el);m.node=el;G.monsters.push(m);return m;
+}
+function removeMonster(m){m.node.remove();G.monsters=G.monsters.filter(x=>x!==m);}
+function project(m){
+  const dx=wrap(m.az-G.viewAz),dy=m.el-G.viewEl;
+  return{dx,dy,x:50+dx/62*100,y:50-dy/92*100,vis:Math.abs(dx)<46&&Math.abs(dy)<58};
+}
+function render(){
+  for(const m of[...G.monsters]){
+    const p=project(m);
+    if(p.vis){m.node.style.display="block";m.node.style.left=p.x+"vw";m.node.style.top=p.y+"vh";}
+    else m.node.style.display="none";
+  }
+  // off-screen arrows (max 3 nearest)
+  document.querySelectorAll(".arrow").forEach(e=>e.remove());
+  G.monsters.filter(m=>!project(m).vis).slice(0,3).forEach(m=>{
+    const p=project(m),a=document.createElement("div");a.className="arrow";
+    a.textContent=p.dx>0?"▶":"◀";a.style.left=(p.dx>0?93:7)+"vw";a.style.top=clamp(p.y,15,85)+"vh";
+    document.getElementById("stage").appendChild(a);
+  });
+}
+function popup(text,color){const d=document.createElement("div");d.className="pop";d.textContent=text;if(color)d.style.color=color;d.style.left="50vw";d.style.top="42vh";document.body.appendChild(d);setTimeout(()=>d.remove(),820);}
+function shoot(){
+  if(G.state!=="playing")return;
+  G.shots++;sShoot();if(navigator.vibrate)navigator.vibrate(18);
+  $("flash").style.opacity=.25;setTimeout(()=>$("flash").style.opacity=0,45);
+  let best=null,bestD=1e9;
+  for(const m of G.monsters){const p=project(m);const d=Math.hypot(p.dx,p.dy*1.4);const rad=m.type==="boss"?20:m.type==="gold"?10:12;if(d<rad&&d<bestD){best=m;bestD=d;}}
+  if(!best){G.combo=0;updateHud();return;}
+  best.hp--;
+  if(best.hp>0){popup("💥");beep(300,.07);if(best.type==="boss")$("bossfill").style.width=(best.hp/18*100)+"%";return;}
+  G.kills++;
+  if(best.type==="bomb"){G.score=Math.max(0,G.score-300);G.combo=0;popup("-300 💣","#f87171");sBomb();if(navigator.vibrate)navigator.vibrate([80,40,80]);}
+  else{
+    G.combo++;G.comboT=performance.now();
+    const base=best.type==="gold"?900:best.type==="boss"?3000:300;
+    const pts=base+Math.min(G.combo,20)*25;G.score+=pts;
+    popup("+"+pts+(best.type==="gold"?" 🌟":""));
+    if(best.type==="gold")sGold();else sHit();
+    if(navigator.vibrate)navigator.vibrate(45);
+    if(G.combo>0&&G.combo%8===0){G.weaponUntil=performance.now()+5000;popup("🔥 機關槍 5 秒！","#fb923c");}
+    if(best.type==="boss")$("bossbar").style.display="none";
+  }
+  removeMonster(best);updateHud();
+}
+function updateHud(){
+  $("score").textContent="⭐ "+G.score.toLocaleString();
+  $("timer").textContent="⏰ "+Math.ceil(G.time);
+  $("combo").textContent=G.combo>=2?"COMBO x"+G.combo:"";
+  $("weapon").textContent=performance.now()<G.weaponUntil?"🔥 機關槍":"🔫 玩具槍";
+}
+let raf=null,lastT=0;
+function loop(t){
+  if(G.state!=="playing")return;
+  const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+  G.time-=dt;
+  if(G.combo&&t-G.comboT>2600){G.combo=0;}
+  const frenzy=G.time<=5;
+  if(t-G.lastSpawn>(frenzy?650:1050)&&G.monsters.length<7){
+    G.lastSpawn=t;const r=Math.random();
+    spawn(r<.14?"gold":r<.27?"bomb":"normal");
+  }
+  if(!G.bossSpawned&&G.time<=16){G.bossSpawned=true;spawn("boss");$("bossbar").style.display="block";popup("👑 BOSS 出現！","#f0abfc");beep(196,.4,"sawtooth",.15);}
+  for(const m of[...G.monsters])if(t-m.born>m.life){if(m.type==="boss")$("bossbar").style.display="none";removeMonster(m);}
+  render();updateHud();
+  if(G.time<=0)return endGame();
+  raf=requestAnimationFrame(loop);
+}
+function startGame(){
+  document.querySelectorAll(".monster,.arrow,.pop").forEach(e=>e.remove());
+  Object.assign(G,{state:"playing",score:0,combo:0,time:30,monsters:[],bossSpawned:false,kills:0,shots:0,weaponUntil:0,lastSpawn:0});
+  $("lobby").classList.add("hidden");$("result").classList.add("hidden");$("hud").classList.remove("hidden");
+  $("bossbar").style.display="none";$("bossfill").style.width="100%";
+  for(let i=0;i<3;i++){const m=spawn("normal");m.az=wrap(G.viewAz+[-24,0,24][i]);m.el=[6,-4,10][i];}
+  lastT=performance.now();updateHud();raf=requestAnimationFrame(loop);
+}
+function endGame(){
+  G.state="result";cancelAnimationFrame(raf);sEnd();if(navigator.vibrate)navigator.vibrate([60,40,60]);
+  document.querySelectorAll(".monster,.arrow").forEach(e=>e.remove());
+  $("hud").classList.add("hidden");$("result").classList.remove("hidden");
+  const name=($("name").value||"阿皓").slice(0,8);
+  const best=Math.max(G.score,+localStorage.getItem("arBest")||0);localStorage.setItem("arBest",best);
+  const fakes=[["小明",9820],["阿花",8610],["阿翔",7230],["小樂",6540],["阿強",3120]];
+  const rows=[...fakes,[name,G.score,true]].sort((a,b)=>b[1]-a[1]);
+  const myRank=rows.findIndex(r=>r[2])+1;
+  $("crown").textContent=myRank===1?"👑":myRank<=3?"🏆":"👾";
+  $("resultTitle").textContent=myRank===1?"冠軍！本局最強獵人":myRank<=3?"第 "+myRank+" 名！":"第 "+myRank+" 名，再接再厲";
+  $("resultScore").textContent="⭐ "+G.score.toLocaleString()+"　擊殺 "+G.kills+"　最佳 "+best.toLocaleString();
+  $("rank").innerHTML=rows.map((r,i)=>`<div class="${r[2]?"me":""}"><span>${i+1}. ${r[0]}${r[2]?"（你）":""}</span><span>${r[1].toLocaleString()}</span></div>`).join("");
+}
+async function enableCamera(){
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    $("cam").srcObject=s;G.camera=true;$("fallbackBg").style.display="none";
+  }catch(e){G.camera=false;$("fallbackBg").style.display="block";}
+}
+async function enableSensor(){
+  try{
+    if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return;
+    }
+    window.addEventListener("deviceorientation",e=>{
+      if(e.alpha==null)return;G.sensor=true;
+      if(G.baseAz===null){G.baseAz=e.alpha;G.baseEl=e.beta??90;}
+      G.viewAz=wrap(G.baseAz-e.alpha);
+      G.viewEl=clamp(((e.beta??90)-G.baseEl)*-1,-55,55);
+    });
+  }catch(e){}
+}
+// drag aim fallback
+let drag=null;
+document.addEventListener("touchstart",e=>{if(G.state==="playing"&&e.target.id!=="fire")drag={x:e.touches[0].clientX,y:e.touches[0].clientY,az:G.viewAz,el:G.viewEl};},{passive:true});
+document.addEventListener("touchmove",e=>{if(drag&&!G.sensor){G.viewAz=wrap(drag.az-(e.touches[0].clientX-drag.x)*.22);G.viewEl=clamp(drag.el+(e.touches[0].clientY-drag.y)*.18,-55,55);}},{passive:true});
+document.addEventListener("touchend",()=>drag=null);
+let fireTimer=null;
+$("fire").addEventListener("touchstart",e=>{e.preventDefault();shoot();clearInterval(fireTimer);fireTimer=setInterval(()=>{if(performance.now()<G.weaponUntil)shoot();},130);},{passive:false});
+$("fire").addEventListener("touchend",()=>clearInterval(fireTimer));
+$("fire").addEventListener("mousedown",shoot);
+$("startBtn").onclick=async()=>{beep(660,.1);await enableSensor();await enableCamera();G.baseAz=null;startGame();};
+$("noCamBtn").onclick=async()=>{await enableSensor();$("fallbackBg").style.display="block";G.baseAz=null;startGame();};
+$("againBtn").onclick=()=>{G.baseAz=null;startGame();};
+$("homeBtn").onclick=()=>{$("result").classList.add("hidden");$("lobby").classList.remove("hidden");G.state="lobby";};
+// test hooks for sweep
+window.__game=G;window.__spawnAtCenter=(type)=>{const m=spawn(type||"normal");m.az=G.viewAz;m.el=G.viewEl;render();return m.id;};window.__shoot=shoot;window.__start=startGame;
+</script>
+</body>
+</html>
