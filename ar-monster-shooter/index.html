@@ -899,6 +899,142 @@ body.lowfx #themeFx{opacity:.35}
 #result.dailyMode #rank{font-size:15px}
 </style>
 <!--/v8-css-->
+<!--v9-pwa-->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14042e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GARAGE HUNT">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://monster-ar-shooter-live.onrender.com/icons/icon-192.png">
+<!--/v9-pwa-->
+<!--v9-css-->
+<style>
+/* ===== v9: leaderboard / share card / PWA install / versus beta ===== */
+#lbBox{width:100%;margin-top:10px;background:#000000b8;border:3px solid #facc15;
+  border-radius:12px;padding:10px;color:#fef9c3}
+#lbBox .lbHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lbBox .lbTitle{font-weight:900;font-size:17px;color:#fde047;letter-spacing:1px}
+#lbToggleBtn,#lbRefreshBtn{background:#11113f;color:#a5f3fc;border:2px solid #22d3ee;
+  border-radius:8px;padding:7px 12px;font-weight:900;font-size:14px;cursor:pointer}
+#lbBody{display:none;margin-top:8px}
+#lbBody.on{display:block}
+#lbTabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.lbTab{background:#1c2b0d;color:#ecfccb;border:3px solid #000;border-radius:9px;
+  padding:8px 12px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 0 #000}
+.lbTab.sel{background:linear-gradient(180deg,#facc15,#d97706);color:#111;outline:2px solid #fff}
+#lbRows{margin-top:8px;font-weight:800;font-size:15px;line-height:1.55;text-align:left}
+#lbRows .lbRow{display:flex;justify-content:space-between;gap:8px;padding:2px 6px;border-radius:6px}
+#lbRows .lbRow.me{background:#facc1533;outline:1px solid #facc15}
+#lbRows .lbRank{color:#fde047;min-width:34px}
+#lbRows .lbName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lbNote{margin-top:8px;font-size:11.5px;color:#d9f99d;opacity:.85;line-height:1.5}
+#lbStatus{margin-top:8px;font-size:14px;font-weight:900;color:#a5f3fc;min-height:20px}
+/* share card */
+#shareBox{width:min(360px,92dvw);margin:10px auto 0;text-align:center}
+#shareCardBtn{padding:13px 22px;border:3px solid #000;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,#ff2ea6,#7c3aed);color:#fff;font-weight:900;font-size:17px;
+  box-shadow:0 5px 0 #000,0 0 18px #ff2ea688}
+#shareOverlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;background:#000000d9;padding:calc(var(--sat,0px) + 14px) 14px calc(var(--sab,0px) + 14px)}
+#shareOverlay.on{display:flex}
+#shareImg{max-height:62dvh;max-width:92dvw;border:4px solid #000;outline:2px solid #ff2ea6;
+  box-shadow:0 0 34px #ff2ea666}
+#shareOverlay .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#shareOverlay button{padding:12px 18px;border:3px solid #000;border-radius:11px;cursor:pointer;
+  font-weight:900;font-size:16px;box-shadow:0 4px 0 #000}
+#shareGoBtn{background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff}
+#shareDlBtn,#shareCopyBtn{background:#11113f;color:#a5f3fc;border-color:#22d3ee}
+#shareCloseBtn{background:#3f3f46;color:#fff}
+/* PWA install banner (slim bar, home stays 4 entries) */
+#installBar{display:none;width:min(370px,94vw);margin:10px auto 0;padding:10px 12px;
+  background:#170338e8;border:3px solid #22d3ee;border-radius:12px;color:#e0f2fe;
+  font-weight:900;font-size:14.5px;align-items:center;gap:8px;justify-content:space-between}
+#installBar.on{display:flex}
+#installBtn{background:linear-gradient(180deg,#22d3ee,#0369a1);color:#fff;border:3px solid #000;
+  border-radius:9px;padding:9px 14px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #000;flex:none}
+#installDismiss{background:none;border:none;color:#a5f3fc;font-size:18px;cursor:pointer;flex:none;padding:4px}
+#installHelp{position:fixed;inset:0;z-index:81;display:none;align-items:center;justify-content:center;
+  background:#000000c9;padding:18px}
+#installHelp.on{display:flex}
+#installHelp .card{background:#170338;border:4px solid #000;outline:2px solid #22d3ee;border-radius:16px;
+  padding:20px;max-width:340px;color:#e0f2fe;font-weight:800;line-height:1.8;text-align:left}
+#installHelp h3{margin:0 0 8px;color:#fde047}
+#installHelp button{width:100%;margin-top:12px;padding:12px;border:3px solid #000;border-radius:11px;
+  background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff;font-weight:900;font-size:16px;cursor:pointer}
+/* coop / versus tab toggle */
+#netTabs{display:flex;gap:8px;width:100%;margin-bottom:8px}
+.netTab{flex:1;padding:12px 8px;border:3px solid #000;border-radius:11px;cursor:pointer;
+  background:#11113f;color:#a5f3fc;font-weight:900;font-size:16px;box-shadow:0 4px 0 #000}
+.netTab.sel{background:linear-gradient(135deg,#854d0e,#365314);color:#fff;outline:3px solid #fde047}
+.netTab small{display:block;font-size:11.5px;opacity:.9;margin-top:2px}
+/* versus panel */
+#vsPanel{display:none;width:100%;background:#000000b8;border:3px solid #ff2ea6;border-radius:12px;
+  padding:12px;color:#ffe4f1}
+#vsPanel.on{display:block}
+#vsPanel .row{display:flex;gap:8px;justify-content:center;margin:6px 0;flex-wrap:wrap;align-items:center}
+#vsPanel button{background:linear-gradient(180deg,#ff2ea6,#be185d);color:#fff;border:3px solid #000;
+  border-radius:9px;padding:9px 14px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #000}
+#vsPanel button.alt{background:#11113f;color:#a5f3fc;border-color:#22d3ee}
+#vsPanel button:disabled{opacity:.45}
+#vsPanel input{background:#0f172a;color:#fde047;border:2px solid #ff2ea6;border-radius:8px;
+  padding:8px;font-size:16px;font-weight:900;text-align:center;width:110px;text-transform:uppercase}
+#vsPanel select{background:#0f172a;color:#fde047;border:2px solid #ff2ea6;border-radius:8px;
+  padding:8px;font-size:15px;font-weight:900}
+#vsStatus{font-size:14px;color:#fde047;font-weight:900;min-height:20px;text-align:center}
+#vsPlayers{font-size:14.5px;font-weight:800;line-height:1.6;text-align:center;min-height:22px}
+#vsBetaNote{font-size:12px;line-height:1.65;color:#fbcfe8;background:#00000066;border:1px dashed #ff2ea6;
+  border-radius:9px;padding:8px 10px;margin-bottom:8px;text-align:left}
+/* versus HUD */
+#vsHud{position:fixed;inset:0;z-index:60;display:none;touch-action:none;
+  padding:calc(var(--sat,0px) + 10px) calc(var(--sar,0px) + 12px) calc(var(--sab,0px) + 14px) calc(var(--sal,0px) + 12px)}
+#vsHud.on{display:block}
+#vsTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#vsQuitBtn{background:#000000b8;color:#fff;border:3px solid #ff2ea6;border-radius:10px;
+  padding:9px 13px;font-weight:900;font-size:15px;cursor:pointer}
+#vsTimer{background:#000000b8;color:#fde047;border:3px solid #facc15;border-radius:10px;
+  padding:8px 14px;font-weight:900;font-size:19px}
+#vsHpBox{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-width:300px}
+.vsHpRow{background:#000000a8;border:2px solid #000;border-radius:8px;padding:4px 8px;
+  font-weight:900;font-size:13.5px;color:#fff}
+.vsHpBar{height:10px;background:#3f3f46;border-radius:5px;overflow:hidden;margin-top:3px}
+.vsHpFill{height:100%;background:linear-gradient(90deg,#84cc16,#a3e635);transition:width .25s}
+.vsHpRow.me{outline:2px solid #fde047}
+.vsHpRow.dead{opacity:.45}
+#vsMarker{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:44px;
+  filter:drop-shadow(0 0 12px #ff2ea6);pointer-events:none;transition:opacity .15s}
+#vsCross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;
+  border:3px solid #fde047;border-radius:50%;pointer-events:none;box-shadow:0 0 14px #000}
+#vsCross:before,#vsCross:after{content:"";position:absolute;background:#fde047}
+#vsCross:before{left:50%;top:-16px;width:3px;height:82px;transform:translateX(-50%)}
+#vsCross:after{top:50%;left:-16px;height:3px;width:82px;transform:translateY(-50%)}
+#vsMsg{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:30px;font-weight:900;
+  color:#fff;text-shadow:3px 3px 0 #000,0 0 22px #ff2ea6;pointer-events:none;min-height:40px}
+#vsFireBtn{position:absolute;right:calc(var(--sar,0px) + 18px);bottom:calc(var(--sab,0px) + 26px);
+  width:104px;height:104px;border-radius:50%;border:4px solid #000;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#fda4af,#e11d48 65%,#881337);color:#fff;
+  font-weight:900;font-size:19px;box-shadow:0 7px 0 #000,0 0 26px #ff2ea688}
+#vsFireBtn.cooling{filter:grayscale(.7) brightness(.7)}
+#vsHint{position:absolute;left:0;right:0;bottom:calc(var(--sab,0px) + 16px);text-align:center;
+  font-weight:900;font-size:14.5px;color:#ecfccb;text-shadow:2px 2px 0 #000;pointer-events:none}
+#vsFlash{position:fixed;inset:0;z-index:61;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,transparent 40%,#dc2626cc 100%)}
+#vsFlash.on{opacity:1;transition:none}
+#vsResult{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;background:#14042ed9;text-align:center;padding:20px}
+#vsResult.on{display:flex}
+#vsResult h2{margin:0;font-size:38px;color:#fde047;text-shadow:4px 4px 0 #be123c}
+#vsRanking{font-size:19px;font-weight:900;line-height:1.8;color:#ecfccb}
+#vsResult .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#vsResult button{padding:13px 20px;border:3px solid #000;border-radius:11px;cursor:pointer;
+  font-weight:900;font-size:16px;box-shadow:0 4px 0 #000;background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff}
+#vsResult button.alt{background:#11113f;color:#a5f3fc;border-color:#22d3ee}
+@media (orientation:landscape) and (max-height:560px){
+  #vsFireBtn{width:84px;height:84px} #vsMsg{font-size:24px;top:16%}
+}
+</style>
+<!--/v9-css-->
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
@@ -3633,5 +3769,661 @@ refreshStageUI();
 })();
 </script>
 <!--/v8-js-->
+<!--v9-js-->
+<script>
+/* ===== v9: global leaderboard / share card / PWA / versus beta ===== */
+(function(){
+"use strict";
+const V9 = window.__v9 = {version:"v9", lastResult:null, lastUpload:null,
+  lastShareText:"", boards:null, installState:"unknown", swState:"none"};
+const SELL = "🏠 真實房間 AR 開打・🔗 免下載點連結就玩・👥 好友即時連線破關";
+function apiBase(){
+  const host = (typeof netHost==="function") ? netHost() : "monster-ar-shooter-live.onrender.com";
+  const local = host.startsWith("127.") || host.startsWith("localhost");
+  return (local ? "http://" : "https://") + host;
+}
+V9.apiBase = apiBase;
+function gameUrl(extra){
+  let u = location.origin + location.pathname;
+  if(extra) u += extra;
+  return u;
+}
+function nickname(){
+  const v = (($("name") && $("name").value) || localStorage.getItem("kaijuName") || "獵人").trim();
+  return v.slice(0,8) || "獵人";
+}
+V9.nickname = nickname;
+/* nickname remembered */
+(function(){
+  const input = $("name"); if(!input) return;
+  const saved = localStorage.getItem("kaijuName");
+  if(saved) input.value = saved;
+  input.addEventListener("input", ()=>{
+    try{ localStorage.setItem("kaijuName", input.value.trim().slice(0,8)); }catch(e){}
+  });
+})();
+
+/* ---------- 1) global leaderboard ---------- */
+async function fetchBoards(){
+  const r = await fetch(apiBase() + "/api/leaderboard", {cache:"no-store"});
+  if(!r.ok) throw new Error("leaderboard " + r.status);
+  V9.boards = await r.json();
+  return V9.boards;
+}
+V9.fetchBoards = fetchBoards;
+async function uploadScore(board, score, stage, kills){
+  const body = {board, name:nickname(), score:Math.floor(score||0),
+                stage:stage||undefined, kills:kills||0};
+  const r = await fetch(apiBase() + "/api/score", {method:"POST",
+    headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const data = await r.json().catch(()=>({}));
+  V9.lastUpload = {board, status:r.status, rank:data.rank||null, ok:!!data.ok};
+  return V9.lastUpload;
+}
+V9.uploadScore = uploadScore;
+
+const lbBox = document.createElement("div"); lbBox.id = "lbBox";
+lbBox.innerHTML =
+  '<div class="lbHead"><span class="lbTitle">🏆 全球排行榜</span>' +
+  '<span><button id="lbRefreshBtn">↻ 更新</button> ' +
+  '<button id="lbToggleBtn">展開</button></span></div>' +
+  '<div id="lbBody">' +
+  '<div id="lbTabs">' +
+  '<button class="lbTab sel" data-board="arcade">街機分</button>' +
+  '<button class="lbTab" data-board="campaign">闖關進度</button>' +
+  '<button class="lbTab" data-board="coop">CO-OP 隊伍分</button></div>' +
+  '<div id="lbRows">按「更新」載入排行榜…</div>' +
+  '<div id="lbNote">結算後自動上傳（暱稱用上方輸入框，會記住）。' +
+  '排行榜存在免費連線伺服器記憶體，伺服器重啟／睡眠喚醒後會重置，本機最佳紀錄不受影響。</div>' +
+  '</div>';
+const panelCoop = $("panelCoop");
+if(panelCoop) panelCoop.appendChild(lbBox);
+let lbBoard = "arcade";
+function renderBoards(){
+  const rowsEl = $("lbRows"); if(!rowsEl) return;
+  if(!V9.boards){ rowsEl.textContent = "載入中…（免費伺服器喚醒約需數十秒）"; return; }
+  const rows = (V9.boards.boards && V9.boards.boards[lbBoard]) || [];
+  if(!rows.length){ rowsEl.textContent = "還沒有人上榜，打完一局就自動上傳！"; return; }
+  const me = nickname();
+  rowsEl.innerHTML = rows.map((e,i)=>{
+    const val = lbBoard==="campaign"
+      ? ("STAGE " + e.stage + "・" + Number(e.score||0).toLocaleString() + " 分")
+      : Number(e.score||0).toLocaleString() + " 分";
+    const esc = String(e.name).replace(/[<>&"]/g,"");
+    return '<div class="lbRow' + (e.name===me ? " me" : "") + '">' +
+      '<span class="lbRank">' + (i+1) + '.</span>' +
+      '<span class="lbName">' + esc + (e.name===me ? "（你）" : "") + '</span>' +
+      '<span>' + val + '</span></div>';
+  }).join("");
+}
+V9.renderBoards = renderBoards;
+async function refreshBoards(){
+  const rowsEl = $("lbRows");
+  if(rowsEl && !V9.boards) rowsEl.textContent = "載入中…（免費伺服器喚醒約需數十秒）";
+  try{ await fetchBoards(); renderBoards(); }
+  catch(e){ if(rowsEl) rowsEl.textContent = "排行榜連不上（伺服器喚醒中），稍後按「更新」再試"; }
+}
+V9.refreshBoards = refreshBoards;
+lbBox.querySelectorAll(".lbTab").forEach(b=>b.onclick=()=>{
+  lbBoard = b.dataset.board;
+  lbBox.querySelectorAll(".lbTab").forEach(x=>x.classList.toggle("sel", x===b));
+  renderBoards();
+});
+$("lbToggleBtn").onclick = ()=>{
+  const body = $("lbBody"), on = body.classList.toggle("on");
+  $("lbToggleBtn").textContent = on ? "收起" : "展開";
+  if(on) refreshBoards();
+};
+$("lbRefreshBtn").onclick = ()=>{
+  $("lbBody").classList.add("on"); $("lbToggleBtn").textContent = "收起";
+  refreshBoards();
+};
+V9.openLeaderboard = ()=>{ $("lbBody").classList.add("on");
+  $("lbToggleBtn").textContent = "收起"; return refreshBoards(); };
+
+/* ---------- 2) share card ---------- */
+const MODE_LABEL = {arcade:"街機模式", campaign:"闖關模式", coop:"連線破關",
+  daily:"每日挑戰", rescue:"救援模式", versus:"雷射對戰 beta"};
+function shareText(){
+  const r = V9.lastResult || {mode:G.mode, score:G.score||0};
+  const label = MODE_LABEL[r.mode] || "街機模式";
+  const url = gameUrl(r.mode==="coop" && NET.code ? "?room=" + NET.code : "");
+  return "我在 " + GAME_NAME + "（" + label + "）打了 " +
+    Number(r.score||0).toLocaleString() + " 分！\n" + SELL + "\n👉 " + url;
+}
+V9.shareText = shareText;
+function makeShareCard(){
+  const r = V9.lastResult || {mode:G.mode, score:G.score||0, kills:G.kills||0,
+    stage:G.stage||1, clear:false};
+  const W = 1080, H = 1350;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const c = cv.getContext("2d");
+  const grad = c.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,"#2e1065"); grad.addColorStop(.55,"#14042e"); grad.addColorStop(1,"#4c053c");
+  c.fillStyle = grad; c.fillRect(0,0,W,H);
+  /* halftone dots */
+  c.fillStyle = "rgba(255,46,166,.5)";
+  for(let y=0;y<7;y++) for(let x=0;x<7;x++){
+    const rad = 16 - (x+y);
+    if(rad>3){ c.beginPath(); c.arc(50+x*64, 50+y*64, rad, 0, 7); c.fill(); }
+  }
+  c.fillStyle = "rgba(163,230,53,.45)";
+  for(let y=0;y<7;y++) for(let x=0;x<7;x++){
+    const rad = 16 - (x+y);
+    if(rad>3){ c.beginPath(); c.arc(W-50-x*64, H-260-y*64, rad, 0, 7); c.fill(); }
+  }
+  /* neon diagonal */
+  c.strokeStyle = "#22d3ee"; c.lineWidth = 10;
+  c.beginPath(); c.moveTo(0,H-230); c.lineTo(W,180); c.stroke();
+  /* boss art if deferred assets arrived */
+  try{
+    const src = (window.__ASSETS||{})["zombie-boss.webp"] || ZOMBIEIMG.boss;
+    const img = new Image(); img.src = src;
+    if(img.complete && img.naturalWidth){
+      const bh = 560, bw = img.naturalWidth * bh / img.naturalHeight;
+      c.globalAlpha = .92; c.drawImage(img, W-bw-30, 300, bw, bh); c.globalAlpha = 1;
+    }
+  }catch(e){}
+  c.textAlign = "center";
+  /* title, no subtitle */
+  c.font = "900 118px 'Arial Black', Arial, sans-serif";
+  c.fillStyle = "#ff2ea6"; c.fillText(GAME_NAME, W/2+7, 190+7);
+  c.fillStyle = "#ffffff"; c.fillText(GAME_NAME, W/2, 190);
+  c.font = "900 52px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  c.fillStyle = "#a5f3fc";
+  c.fillText((MODE_LABEL[r.mode]||"街機模式") +
+    (r.mode==="campaign"||r.mode==="coop" ? " STAGE " + (r.stage||1) : "") +
+    (r.clear ? "・過關！" : ""), W/2, 285);
+  /* score */
+  c.font = "900 64px Arial, sans-serif"; c.fillStyle = "#ecfccb";
+  c.fillText("SCORE", W/2, 470);
+  c.font = "900 190px 'Arial Black', Arial, sans-serif";
+  c.fillStyle = "#000"; c.fillText(Number(r.score||0).toLocaleString(), W/2+8, 650+8);
+  c.fillStyle = "#fde047"; c.fillText(Number(r.score||0).toLocaleString(), W/2, 650);
+  c.font = "900 56px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  c.fillStyle = "#ffffff";
+  const rank = (typeof rankName==="function") ? rankName() : "";
+  c.fillText("擊殺 " + (r.kills||0) + "　・　軍階 " + rank + "　・　" + nickname(), W/2, 770);
+  const d = new Date();
+  c.font = "700 40px Arial, sans-serif"; c.fillStyle = "#d9f99d";
+  c.fillText(d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate(), W/2, 845);
+  /* selling points */
+  c.font = "900 47px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  c.fillStyle = "#ecfccb";
+  c.fillText("🏠 真實房間 AR 開打", W/2, 960);
+  c.fillText("🔗 免下載，點連結就玩", W/2, 1035);
+  c.fillText("👥 好友即時連線破關", W/2, 1110);
+  /* invite url bar */
+  c.fillStyle = "#000"; c.fillRect(0, H-170, W, 170);
+  c.fillStyle = "#ff2ea6"; c.fillRect(0, H-170, W, 8);
+  c.font = "900 44px Arial, sans-serif"; c.fillStyle = "#fde047";
+  c.fillText("來打怪獣 👉", W/2, H-105);
+  c.font = "700 42px Arial, sans-serif"; c.fillStyle = "#ffffff";
+  c.fillText(location.host + location.pathname, W/2, H-45);
+  V9.lastShareText = shareText();
+  return cv;
+}
+V9.makeShareCard = makeShareCard;
+
+const shareBox = document.createElement("div"); shareBox.id = "shareBox";
+shareBox.innerHTML = '<button id="shareCardBtn">📸 分享戰績圖</button>' +
+  '<div id="lbStatus"></div>';
+const contBox = $("continueBox");
+if(contBox) contBox.before(shareBox);
+const shareOverlay = document.createElement("div"); shareOverlay.id = "shareOverlay";
+shareOverlay.innerHTML = '<img id="shareImg" alt="戰績圖">' +
+  '<div class="row"><button id="shareGoBtn">📤 分享</button>' +
+  '<button id="shareDlBtn">⬇ 下載圖</button>' +
+  '<button id="shareCopyBtn">📋 複製文字</button>' +
+  '<button id="shareCloseBtn">關閉</button></div>';
+document.body.appendChild(shareOverlay);
+let shareCanvas = null;
+$("shareCardBtn").onclick = ()=>{
+  shareCanvas = makeShareCard();
+  $("shareImg").src = shareCanvas.toDataURL("image/png");
+  shareOverlay.classList.add("on");
+};
+$("shareCloseBtn").onclick = ()=>shareOverlay.classList.remove("on");
+shareOverlay.addEventListener("click", e=>{
+  if(e.target===shareOverlay) shareOverlay.classList.remove("on"); });
+function downloadCard(){
+  if(!shareCanvas) shareCanvas = makeShareCard();
+  const a = document.createElement("a");
+  a.href = shareCanvas.toDataURL("image/png");
+  a.download = "garage-hunt-score.png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+V9.downloadCard = downloadCard;
+$("shareDlBtn").onclick = downloadCard;
+$("shareCopyBtn").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(shareText()); showToast("分享文字已複製"); }
+  catch(e){ showToast("複製失敗，長按圖片儲存"); }
+};
+$("shareGoBtn").onclick = async ()=>{
+  if(!shareCanvas) shareCanvas = makeShareCard();
+  const text = shareText();
+  try{
+    const blob = await new Promise(res=>shareCanvas.toBlob(res,"image/png"));
+    const file = new File([blob], "garage-hunt-score.png", {type:"image/png"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({title:GAME_NAME, text, files:[file]});
+      return;
+    }
+    if(navigator.share){
+      await navigator.share({title:GAME_NAME, text, url:gameUrl()});
+      return;
+    }
+    throw new Error("no web share");
+  }catch(e){
+    if(e && e.name==="AbortError") return;
+    downloadCard();
+    try{ await navigator.clipboard.writeText(text); }catch(_){}
+    showToast("已下載戰績圖＋複製分享文字");
+  }
+};
+
+/* ---------- endGame: record result + auto-upload ---------- */
+const _endV9 = endGame;
+endGame = function(clear){
+  const was = G.state==="playing";
+  const mode = G.mode;
+  _endV9(clear);
+  if(!was || G.tut || G.freePractice) return;
+  const isClear = clear===true || G.clearFlag;
+  V9.lastResult = {mode, score: mode==="coop" ? (G.teamScore||G.score||0) : (G.score||0),
+    kills:G.kills||0, stage:G.stage||1, clear:isClear};
+  const status = $("lbStatus");
+  let board = null, score = 0, stage;
+  if(mode==="arcade" && G.score>0){ board="arcade"; score=G.score; }
+  else if(mode==="campaign" && G.score>0){
+    board="campaign"; score=G.score; stage=Math.max(G.stage||1, G.unlocked||1);
+  }
+  else if(mode==="coop" && NET.isHost && (G.teamScore||0)>0){
+    board="coop"; score=G.teamScore;
+  }
+  if(!board){
+    if(status) status.textContent = mode==="coop" && !NET.isHost
+      ? "隊伍分由房主上傳全球榜" : "";
+    return;
+  }
+  if(status) status.textContent = "🏆 上傳全球排行榜中…";
+  uploadScore(board, score, stage, G.kills||0).then(r=>{
+    if(status) status.textContent = r.ok
+      ? "🏆 已上傳全球榜" + (r.rank ? "・目前第 " + r.rank + " 名" : "")
+      : "排行榜上傳失敗（伺服器喚醒中），本機紀錄已保存";
+    if(r.ok) V9.boards = null;
+  }).catch(()=>{
+    if(status) status.textContent = "排行榜連不上，本機紀錄已保存";
+  });
+};
+window.__endGame = endGame;
+
+/* ---------- 3) PWA: SW + install prompt ---------- */
+function isStandalone(){
+  return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) ||
+    navigator.standalone === true;
+}
+V9.isStandalone = isStandalone;
+if(navigator.serviceWorker &&
+   (location.protocol==="https:" || location.hostname==="localhost" ||
+    location.hostname==="127.0.0.1")){
+  navigator.serviceWorker.register("sw.js")
+    .then(()=>{ V9.swState = "registered"; })
+    .catch(()=>{ V9.swState = "failed"; });
+} else V9.swState = "unsupported";
+
+const installBar = document.createElement("div"); installBar.id = "installBar";
+installBar.innerHTML = '<span>📱 加入主畫面，全螢幕玩更爽</span>' +
+  '<button id="installBtn">加入主畫面</button>' +
+  '<button id="installDismiss" aria-label="關閉">✕</button>';
+const homeHiEl = $("homeHi");
+if(homeHiEl) homeHiEl.after(installBar);
+const installHelp = document.createElement("div"); installHelp.id = "installHelp";
+installHelp.innerHTML = '<div class="card"><h3>📱 加入主畫面</h3>' +
+  '<div id="installHelpText"></div><button id="installHelpClose">知道了</button></div>';
+document.body.appendChild(installHelp);
+$("installHelpClose").onclick = ()=>installHelp.classList.remove("on");
+installHelp.addEventListener("click", e=>{
+  if(e.target===installHelp) installHelp.classList.remove("on"); });
+
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); deferredPrompt = e; V9.installState = "prompt-ready";
+  showInstallBar();
+});
+window.addEventListener("appinstalled", ()=>{
+  V9.installState = "installed"; installBar.classList.remove("on");
+});
+function showInstallBar(){
+  if(isStandalone()){ V9.installState = "standalone"; installBar.classList.remove("on"); return; }
+  const dismissed = +(localStorage.getItem("kaijuInstallDismiss")||0);
+  if(Date.now() - dismissed < 7*86400000 && !deferredPrompt) return;
+  installBar.classList.add("on");
+}
+V9.showInstallBar = showInstallBar;
+$("installDismiss").onclick = ()=>{
+  installBar.classList.remove("on");
+  try{ localStorage.setItem("kaijuInstallDismiss", String(Date.now())); }catch(e){}
+};
+$("installBtn").onclick = async ()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice.catch(()=>null);
+    V9.installState = choice && choice.outcome==="accepted" ? "accepted" : "dismissed";
+    deferredPrompt = null;
+    if(V9.installState==="accepted") installBar.classList.remove("on");
+    return;
+  }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $("installHelpText").innerHTML = ios
+    ? "iPhone / iPad（Safari）：<br>1️⃣ 點下方「分享」按鈕 ⬆️<br>2️⃣ 選「加入主畫面」<br>3️⃣ 點「新增」，之後從主畫面圖示全螢幕開打"
+    : "安卓（Chrome）：<br>1️⃣ 點右上「⋮」選單<br>2️⃣ 選「安裝應用程式」或「加入主畫面」<br>3️⃣ 之後從主畫面圖示全螢幕開打";
+  V9.installState = ios ? "ios-help" : "android-help";
+  installHelp.classList.add("on");
+};
+setTimeout(showInstallBar, 1200);
+
+/* ---------- 4) versus beta (heading-cone, not marker tracking) ---------- */
+const VS = V9.vs = {ws:null, code:null, playerId:null, isHost:false,
+  players:[], playing:false, raf:0, endsAt:0, lastShotAt:0, oppAim:{}, ranking:null};
+const netTabs = document.createElement("div"); netTabs.id = "netTabs";
+netTabs.innerHTML =
+  '<button class="netTab sel" id="tabCoop">👥 CO-OP 破關<small>一起打怪獸 Boss</small></button>' +
+  '<button class="netTab" id="tabVersus">🔫 雷射對戰 <span style="color:#fde047">beta</span>' +
+  '<small>朋友面對面互射</small></button>';
+if(panelCoop) panelCoop.prepend(netTabs);
+const vsPanel = document.createElement("div"); vsPanel.id = "vsPanel";
+vsPanel.innerHTML =
+  '<div id="vsBetaNote">🧪 <b>beta 判定方式</b>：開局時面對朋友站好校準，' +
+  '準心對準正前方扇形就命中；朋友轉身閃開（轉超過約 38°）就打不到。' +
+  '這是「朝向判定」不是相機標記追蹤，距離靠下方選項估計，' +
+  '精準度有限、可能有誤判，先當派對小遊戲玩。注意周圍桌椅與其他客人，站穩再射。</div>' +
+  '<div id="vsStatus">建立對戰房，傳邀請連結給朋友</div>' +
+  '<div class="row"><label>距離 <select id="vsDist">' +
+  '<option value="near">近 1–2m</option><option value="mid" selected>中 2–4m</option>' +
+  '<option value="far">遠 4m+</option></select></label></div>' +
+  '<div class="row"><button id="vsCreateBtn">建立對戰房</button>' +
+  '<input id="vsJoinCode" maxlength="4" placeholder="房號">' +
+  '<button id="vsJoinBtn" class="alt">加入</button></div>' +
+  '<div class="row"><input id="vsInviteLink" readonly placeholder="邀請連結會出現在這裡" style="width:190px;text-transform:none">' +
+  '<button id="vsCopyBtn" class="alt">複製邀請</button></div>' +
+  '<div id="vsPlayers"></div>' +
+  '<div class="row"><button id="vsStartBtn" disabled>開始對戰（房主）</button></div>';
+if(panelCoop){
+  const coopPanelEl = $("coopPanel");
+  if(coopPanelEl) coopPanelEl.after(vsPanel); else panelCoop.appendChild(vsPanel);
+}
+function switchNetTab(which){
+  const vs = which==="versus";
+  $("tabCoop").classList.toggle("sel", !vs);
+  $("tabVersus").classList.toggle("sel", vs);
+  vsPanel.classList.toggle("on", vs);
+  const coopPanelEl = $("coopPanel"), stageRowEl = $("stageRow");
+  if(vs){
+    G.mode = "versus"; document.body.dataset.mode = "versus";
+    if(coopPanelEl) coopPanelEl.classList.remove("on");
+    if(stageRowEl) stageRowEl.classList.remove("on");
+  }else{
+    G.mode = "coop"; document.body.dataset.mode = "coop";
+    if(typeof refreshStageUI==="function") refreshStageUI();
+  }
+  V9.netTab = which;
+}
+V9.switchNetTab = switchNetTab;
+$("tabCoop").onclick = ()=>switchNetTab("coop");
+$("tabVersus").onclick = ()=>{ switchNetTab("versus"); if(typeof prewarm==="function") prewarm(); };
+
+function vsStatus(s){ const el=$("vsStatus"); if(el) el.textContent=s; }
+function renderVsPlayers(){
+  const el = $("vsPlayers"); if(!el) return;
+  el.innerHTML = VS.players.length
+    ? "玩家 " + VS.players.length + " 人：" + VS.players.map(p=>
+        p.name + (p.host?"（房主）":"") + (p.id===VS.playerId?"（你）":"")).join("・")
+    : "";
+  $("vsStartBtn").disabled = !(VS.isHost && VS.code && VS.players.length>=2);
+  renderVsHp();
+}
+function vsSend(o){ if(VS.ws && VS.ws.readyState===1) VS.ws.send(JSON.stringify(o)); }
+function vsConnect(onOpen){
+  if(VS.ws && VS.ws.readyState===1){ onOpen && onOpen(); return; }
+  vsStatus("連線伺服器中…（免費伺服器喚醒約需數十秒）");
+  const host = netHost();
+  const proto = host.startsWith("127.")||host.startsWith("localhost") ? "ws://" : "wss://";
+  const ws = new WebSocket(proto + host + "/ws"); VS.ws = ws;
+  ws.onopen = ()=>{ vsStatus("已連線"); onOpen && onOpen(); };
+  ws.onerror = ()=>vsStatus("連線失敗，稍後再試");
+  ws.onclose = ()=>{ if(VS.playing) vsMsg("連線中斷"); };
+  ws.onmessage = ev=>{
+    let msg; try{ msg = JSON.parse(ev.data); }catch(e){ return; }
+    if(msg.t==="vsJoined"){
+      VS.code = msg.code; VS.playerId = msg.playerId; VS.isHost = msg.host;
+      VS.players = msg.players;
+      $("vsInviteLink").value = gameUrl("?vs=" + msg.code);
+      $("vsJoinCode").value = msg.code;
+      vsStatus("對戰房號 " + msg.code + (msg.host ? "（你是房主）" : "，等房主開始") +
+        "・面對朋友站好");
+      renderVsPlayers();
+    }else if(msg.t==="vsPlayers"){
+      VS.players = msg.players;
+      VS.isHost = msg.players.some(p=>p.id===VS.playerId && p.host);
+      if(msg.left) vsStatus(msg.left + " 離開了對戰房");
+      renderVsPlayers();
+    }else if(msg.t==="vsStart"){
+      VS.players = msg.players; startVsMatch(msg.duration||90);
+    }else if(msg.t==="vsAim"){
+      VS.oppAim[msg.id] = {az:msg.az, el:msg.el, at:Date.now()};
+    }else if(msg.t==="vsHit"){
+      VS.players = msg.players; renderVsHp();
+      const byMe = msg.by===VS.playerId, onMe = msg.target===VS.playerId;
+      if(byMe){ vsMsg(msg.dead ? "💥 擊倒！" : "🎯 命中 -20"); beep(1180,.09,"square",.14); }
+      if(onMe){
+        vsMsg(msg.dead ? "💀 你被擊倒了" : "⚠ 中彈！HP " + msg.hp);
+        const fl = $("vsFlash"); fl.classList.add("on");
+        setTimeout(()=>fl.classList.remove("on"), 260);
+        if(navigator.vibrate) navigator.vibrate(180);
+        beep(160,.22,"sawtooth",.16);
+      }
+    }else if(msg.t==="vsMiss"){
+      if(msg.by===VS.playerId)
+        vsMsg(msg.reason==="dodged" ? "被閃開了！" : "沒對準…");
+    }else if(msg.t==="vsEnd"){
+      endVsMatch(msg);
+    }else if(msg.t==="vsError"){
+      vsStatus(msg.message || "發生錯誤");
+    }
+  };
+}
+V9.vsConnect = vsConnect;
+function vsCreate(){
+  vsConnect(()=>vsSend({t:"vsCreate", name:nickname(), dist:$("vsDist").value}));
+}
+function vsJoin(code){
+  code = String(code || $("vsJoinCode").value || "").trim().toUpperCase();
+  if(code.length!==4){ vsStatus("請輸入 4 碼房號"); return; }
+  vsConnect(()=>vsSend({t:"vsJoin", code, name:nickname(), dist:$("vsDist").value}));
+}
+V9.vsCreate = vsCreate; V9.vsJoin = vsJoin;
+$("vsCreateBtn").onclick = vsCreate;
+$("vsJoinBtn").onclick = ()=>vsJoin();
+$("vsCopyBtn").onclick = async ()=>{
+  const v = $("vsInviteLink").value;
+  if(!v){ vsStatus("先建立對戰房才有邀請連結"); return; }
+  const text = "來 " + GAME_NAME + " 雷射對戰 beta！面對面互射，房號 " + VS.code +
+    "：" + v + "\n" + SELL;
+  try{ await navigator.clipboard.writeText(text); vsStatus("邀請文字已複製，傳給好友吧"); }
+  catch(e){ $("vsInviteLink").select(); vsStatus("長按複製邀請連結"); }
+  if(navigator.share){ try{ await navigator.share({title:GAME_NAME+" 雷射對戰", text, url:v}); }catch(e){} }
+};
+$("vsStartBtn").onclick = ()=>{ if(VS.isHost) vsSend({t:"vsStart"}); };
+
+/* versus HUD */
+const vsHud = document.createElement("div"); vsHud.id = "vsHud";
+vsHud.innerHTML =
+  '<div id="vsTop"><button id="vsQuitBtn">🏠 回大廳</button>' +
+  '<div id="vsTimer">90</div></div>' +
+  '<div id="vsHpBox"></div>' +
+  '<div id="vsMarker">🎯</div><div id="vsCross"></div>' +
+  '<div id="vsMsg"></div>' +
+  '<button id="vsFireBtn">FIRE<br>射擊</button>' +
+  '<div id="vsHint">面對朋友站好・準心對正前方開火・轉身可以閃</div>' +
+  '<div id="vsResult"><h2 id="vsResultTitle">對戰結束</h2>' +
+  '<div id="vsRanking"></div>' +
+  '<div class="row"><button id="vsAgainBtn">再來一局（房主）</button>' +
+  '<button id="vsShareBtn" class="alt">📸 分享戰績圖</button>' +
+  '<button id="vsHomeBtn" class="alt">🏠 回大廳</button></div></div>';
+document.body.appendChild(vsHud);
+const vsFlash = document.createElement("div"); vsFlash.id = "vsFlash";
+document.body.appendChild(vsFlash);
+let vsMsgTimer = null;
+function vsMsg(s){
+  const el = $("vsMsg"); if(!el) return;
+  el.textContent = s;
+  clearTimeout(vsMsgTimer);
+  vsMsgTimer = setTimeout(()=>{ el.textContent=""; }, 1600);
+}
+V9.vsMsg = vsMsg;
+function renderVsHp(){
+  const box = $("vsHpBox"); if(!box) return;
+  box.innerHTML = VS.players.map(p=>
+    '<div class="vsHpRow' + (p.id===VS.playerId?" me":"") + (p.hp<=0?" dead":"") + '">' +
+    String(p.name).replace(/[<>&"]/g,"") + (p.id===VS.playerId?"（你）":"") +
+    "　HP " + p.hp + "　擊倒 " + p.kills +
+    '<div class="vsHpBar"><div class="vsHpFill" style="width:' + Math.max(0,p.hp) + '%"></div></div></div>'
+  ).join("");
+}
+async function startVsMatch(duration){
+  VS.playing = true; VS.ranking = null;
+  VS.endsAt = Date.now() + duration*1000;
+  G.mode = "versus"; G.state = "versus";
+  try{ await enableSensor(); }catch(e){}
+  try{ await enableCamera(); }catch(e){}
+  /* calibrate: wherever you face now = opponent straight ahead */
+  G.baseHeading = (G.rawHeading!==null && G.rawHeading!==undefined) ? G.rawHeading : null;
+  G.baseBeta = G.rawBeta; G.pendingCalib = G.baseHeading===null;
+  G.viewAz = 0; G.viewEl = 0; G.tgtAz = 0; G.tgtEl = 0; G.dragAz = 0; G.dragEl = 0;
+  $("lobby").classList.add("hidden"); $("result").classList.add("hidden");
+  $("vsResult").classList.remove("on");
+  vsHud.classList.add("on");
+  renderVsHp();
+  vsMsg("面對朋友・開打！");
+  cancelAnimationFrame(VS.raf);
+  let lastAim = 0;
+  const tick = ()=>{
+    if(!VS.playing) return;
+    const k = .22;
+    const targetAz = (typeof wrap==="function") ? wrap(G.tgtAz + G.dragAz) : G.tgtAz + G.dragAz;
+    let dAz = targetAz - G.viewAz;
+    if(dAz>180) dAz-=360; if(dAz<-180) dAz+=360;
+    G.viewAz += dAz*k;
+    G.viewEl += ((G.tgtEl + G.dragEl) - G.viewEl)*k;
+    const marker = $("vsMarker");
+    const off = -G.viewAz; /* opponent sits at az 0 */
+    marker.style.left = (50 + Math.max(-48, Math.min(48, off/60*50))) + "%";
+    marker.style.opacity = Math.abs(off) > 62 ? "0" : "1";
+    marker.textContent = Math.abs(G.viewAz) <= 16 && Math.abs(G.viewEl) <= 24 ? "🎯" : "👤";
+    const remain = Math.max(0, Math.ceil((VS.endsAt - Date.now())/1000));
+    $("vsTimer").textContent = remain;
+    const now = performance.now();
+    if(now - lastAim > 150){
+      lastAim = now;
+      vsSend({t:"vsAim", az:Math.round(G.viewAz*10)/10, el:Math.round(G.viewEl*10)/10});
+    }
+    VS.raf = requestAnimationFrame(tick);
+  };
+  VS.raf = requestAnimationFrame(tick);
+}
+V9.startVsMatch = startVsMatch;
+function vsShoot(){
+  if(!VS.playing) return false;
+  const now = Date.now();
+  if(now - VS.lastShotAt < 650) return false;
+  VS.lastShotAt = now;
+  beep(880,.07,"square",.13);
+  const btn = $("vsFireBtn");
+  btn.classList.add("cooling");
+  setTimeout(()=>btn.classList.remove("cooling"), 650);
+  vsSend({t:"vsShoot", az:Math.round(G.viewAz*10)/10, el:Math.round(G.viewEl*10)/10});
+  return true;
+}
+V9.vsShoot = vsShoot;
+$("vsFireBtn").addEventListener("click", e=>{ e.stopPropagation(); vsShoot(); });
+/* drag to aim (no-sensor fallback) */
+(function(){
+  let drag = null;
+  vsHud.addEventListener("pointerdown", e=>{
+    if(e.target.closest("button")) return;
+    drag = {x:e.clientX, y:e.clientY, az:G.dragAz, el:G.dragEl};
+  });
+  vsHud.addEventListener("pointermove", e=>{
+    if(!drag) return;
+    G.dragAz = drag.az - (e.clientX - drag.x)*.16;
+    G.dragEl = Math.max(-45, Math.min(45, drag.el + (e.clientY - drag.y)*.12));
+  });
+  const end = ()=>{ drag = null; };
+  vsHud.addEventListener("pointerup", end);
+  vsHud.addEventListener("pointercancel", end);
+})();
+function endVsMatch(msg){
+  VS.playing = false;
+  cancelAnimationFrame(VS.raf);
+  VS.ranking = msg.ranking || [];
+  VS.players = VS.ranking.length ? VS.ranking : VS.players;
+  renderVsHp();
+  const me = VS.ranking.find(p=>p.id===VS.playerId);
+  const myRank = VS.ranking.findIndex(p=>p.id===VS.playerId) + 1;
+  V9.lastResult = {mode:"versus", score:(me?me.kills:0)*100 + (me?me.hp:0),
+    kills:me?me.kills:0, stage:1, clear:myRank===1};
+  $("vsResultTitle").textContent = myRank===1 ? "🏆 你贏了！" : "對戰結束・第 " + myRank + " 名";
+  $("vsRanking").innerHTML = VS.ranking.map((p,i)=>
+    (i+1) + ". " + String(p.name).replace(/[<>&"]/g,"") +
+    (p.id===VS.playerId?"（你）":"") + "　擊倒 " + p.kills + "　HP " + p.hp
+  ).join("<br>");
+  $("vsAgainBtn").style.display = VS.isHost ? "" : "none";
+  $("vsResult").classList.add("on");
+}
+$("vsAgainBtn").onclick = ()=>{ if(VS.isHost) vsSend({t:"vsStart"}); };
+$("vsShareBtn").onclick = ()=>{
+  shareCanvas = makeShareCard();
+  $("shareImg").src = shareCanvas.toDataURL("image/png");
+  shareOverlay.classList.add("on");
+};
+function leaveVs(){
+  if(VS.code) vsSend({t:"vsLeave"});
+  VS.playing = false; VS.code = null; VS.playerId = null;
+  VS.isHost = false; VS.players = [];
+  cancelAnimationFrame(VS.raf);
+  vsHud.classList.remove("on");
+  $("vsResult").classList.remove("on");
+  renderVsPlayers();
+  vsStatus("建立對戰房，傳邀請連結給朋友");
+}
+V9.leaveVs = leaveVs;
+$("vsQuitBtn").onclick = ()=>window.__goHome();
+$("vsHomeBtn").onclick = ()=>window.__goHome();
+/* goHome also leaves versus cleanly */
+const _goHomeV9 = window.__goHome;
+window.__goHome = function(){
+  if(VS.code || VS.playing) leaveVs();
+  if(G.mode==="versus") G.mode = "coop";
+  _goHomeV9();
+};
+
+/* invite link ?vs=CODE */
+(function(){
+  const code = new URLSearchParams(location.search).get("vs");
+  if(code){
+    const coopBtn = $("homeCoop"); if(coopBtn) coopBtn.click();
+    switchNetTab("versus");
+    $("vsJoinCode").value = code.toUpperCase();
+    vsStatus("好友邀請你雷射對戰！面對面站好，按「加入」進房 " + code.toUpperCase());
+  }
+})();
+
+/* version labels v8 -> v9 */
+document.querySelectorAll(".ver").forEach(e=>e.textContent="v9");
+if(homeHiEl) homeHiEl.innerHTML = homeHiEl.innerHTML.replace("v8","v9");
+})();
+</script>
+<!--/v9-js-->
 </body>
 </html>
