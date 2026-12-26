@@ -43,31 +43,101 @@ const server = http.createServer((req, res) => {
 });
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function buildSchedule(stage,seed,players){
+  /* v10 random rhythm: seeded RNG drives interval / burst / pincer / quiet /
+     direction / type mix / breath windows / boss time. Same seed = same
+     schedule (daily challenge + co-op sync); new seed = new rhythm. */
   const rnd=mulberry(seed||12345),sch=[];let id=1000;
-  const sectors=[-50,-30,-12,0,12,30,50,0,-42,42];
-  let t=1.0,i=0;const gap0=Math.max(1.35,2.5-stage*.12);
-  while(t<63){
-    if((t>28&&t<33)||(t>56&&t<60)){t+=.7;continue;}
+  const HP={gold:1,bomb:1,bomber:2,shield:3,summoner:4,spitter:2,splitter:3,stalker:2,brute:7};
+  const LIFE={gold:5200,bomb:15000,bomber:9000,shield:16000,summoner:18000,spitter:14000,splitter:15000,stalker:13000,brute:22000};
+  const bossAt=+(60+rnd()*10).toFixed(2);
+  const breaths=[];
+  const b1s=22+rnd()*12,b1l=3+rnd()*3;
+  breaths.push({start:+b1s.toFixed(2),end:+(b1s+b1l).toFixed(2)});
+  const b2s=Math.min(44+rnd()*12,bossAt-9),b2l=3+rnd()*3.5;
+  breaths.push({start:+b2s.toFixed(2),end:+Math.min(b2s+b2l,bossAt-3).toFixed(2)});
+  const inBreath=t=>breaths.some(b=>t>=b.start&&t<b.end);
+  const pickType=t=>{
     const r=rnd();
-    const type=r<.06?'gold':r<.14?'bomb':r<.20?'bomber':r<.26?'shield':(r<.30&&t>14)?'summoner':'normal';
-    const kind=type==='normal'||type==='gold'||type==='bomb'?['jumper','flyer','peeker'][Math.floor(rnd()*3)]:type;
-    sch.push({id:++id,at:+t.toFixed(2),type,kind,azOff:sectors[i%sectors.length]+Math.round(rnd()*16-8),el:Math.round(rnd()*30-6),hp:type==='shield'?3:type==='summoner'?4:type==='bomber'||kind==='peeker'?2:1,life:type==='gold'?5200:type==='bomber'?9000:type==='shield'?16000:type==='summoner'?18000:15000});
-    i++;t+=gap0*(1-t/160)+rnd()*.55;
-  }
-  const bossHp=Math.round((16+stage*4)*(players>1?1+(players-1)*.7:1));
-  sch.push({id:++id,at:66,type:'boss',kind:'boss',azOff:0,el:2,hp:bossHp,life:26000});
-  sch.push({id:++id,at:72,type:'normal',kind:'flyer',azOff:-35,el:14,hp:1,life:14000});
-  sch.push({id:++id,at:77,type:'normal',kind:'jumper',azOff:35,el:0,hp:1,life:13000});
-  sch.push({id:++id,at:82,type:'gold',kind:'gold',azOff:0,el:8,hp:1,life:5200});
-  for(const [at,type,hp,life,azOff] of [[9,'bomber',2,9000,-18],[14,'summoner',4,18000,16],[20,'shield',3,16000,-10]]){
-    if(!sch.some(m=>m.type===type&&m.at<=at+2)){
-      const slot=sch.find(m=>m.at>=at&&(m.type==='normal'||m.type==='bomb'));
-      if(slot)Object.assign(slot,{type,kind:type,hp,life,azOff});
-      else sch.push({id:++id,at,type,kind:type,azOff,el:4,hp,life});
+    if(r<.05)return"gold";
+    if(r<.11)return"bomb";
+    if(r<.16)return"bomber";
+    if(r<.21)return"shield";
+    if(r<.245&&t>14)return"summoner";
+    if(r<.295)return"spitter";
+    if(r<.34)return"splitter";
+    if(r<.385)return"stalker";
+    if(r<.42&&t>18)return"brute";
+    return"normal";
+  };
+  const azRand=()=>{ /* uniform + center bias mix, always within +-58 */
+    const u=rnd()*2-1;
+    return Math.round((rnd()<.45?u*Math.abs(u):u)*58);
+  };
+  const push=(at,type,azOff)=>{
+    if(at>=89)return;
+    const kind=(type==="normal"||type==="gold"||type==="bomb")
+      ?["jumper","flyer","peeker"][Math.floor(rnd()*3)]:type;
+    const hp=HP[type]||(kind==="peeker"?2:1);
+    const life=Math.round((LIFE[type]||15000)*(.88+rnd()*.24));
+    sch.push({id:++id,at:+at.toFixed(2),type,kind,
+      azOff:azOff!==undefined?Math.max(-58,Math.min(58,Math.round(azOff))):azRand(),
+      el:Math.round(rnd()*34-8),hp,life});
+  };
+  const base=Math.max(1.5,2.6-stage*.15);
+  let t=.8+rnd()*1.2,force=false;
+  while(t<bossAt-2&&sch.length<46){
+    if(inBreath(t)){const b=breaths.find(b=>t>=b.start&&t<b.end);t=b.end+rnd()*.3;force=true;continue;}
+    const ev=force?0.99:rnd();force=false;
+    if(ev<.12){ /* sudden burst: 2-4 in quick succession */
+      const n=2+Math.floor(rnd()*3),cluster=rnd()<.5,center=azRand()*.6;
+      for(let k=0;k<n;k++)push(t+k*(.25+rnd()*.45),pickType(t),
+        cluster?center+(rnd()*36-18):undefined);
+      t+=n*.6+rnd()*1.4;
+    }else if(ev<.22){ /* pincer: left + right at once */
+      push(t,pickType(t),-(28+rnd()*28));
+      push(t+rnd()*.3,pickType(t),28+rnd()*28);
+      t+=.8+rnd()*1.6;
+    }else if(ev<.32){ /* short silence, then one */
+      t+=2+rnd()*2.2;
+      if(!inBreath(t)&&t<bossAt-2)push(t,pickType(t));
+      t+=.6+rnd()*1.4;
+    }else{
+      push(t,pickType(t));
+      const ramp=1-t/240;
+      const pace=sch.length<t*.42?.55:sch.length>t*.62?1.6:1;
+      const gap=Math.max(.45,Math.min(4.2,-Math.log(1-rnd())*base*1.02*ramp*pace));
+      t+=gap;
     }
   }
-  sch.sort((a,b)=>a.at-b.at); sch.forEach((m,i)=>m.id=1001+i);
-  return {schedule:sch,bossHp};
+  const bossHp=Math.round((16+stage*4)*(players>1?1+(players-1)*.7:1));
+  sch.push({id:++id,at:bossAt,type:"boss",kind:"boss",
+    azOff:Math.round(rnd()*30-15),el:2,hp:bossHp,life:26000});
+  const escorts=2+Math.floor(rnd()*3);
+  for(let k=0;k<escorts;k++){
+    const at=Math.min(87,bossAt+4+rnd()*12);
+    push(at,rnd()<.25?"gold":pickType(at));
+  }
+  /* fill over-long silences (gap into a breath window) */
+  sch.sort((a,b)=>a.at-b.at);
+  for(let i=1;i<sch.length;i++){
+    if(sch[i].at-sch[i-1].at>8.5&&sch[i].at<=bossAt){
+      let at=sch[i-1].at+Math.min(5,(sch[i].at-sch[i-1].at)/2);
+      const b=breaths.find(b=>at>=b.start&&at<b.end);
+      if(b&&b.start-1>sch[i-1].at+2)at=b.start-1;
+      push(at,"normal");sch.sort((a,b)=>a.at-b.at);i=1;
+    }
+  }
+  /* guarantee every special type appears at least once, at a random slot */
+  for(const type of["bomber","shield","summoner","spitter","splitter","stalker","brute"]){
+    if(sch.some(m=>m.type===type))continue;
+    const slots=sch.filter(m=>(m.type==="normal"||m.type==="bomb")&&m.at>5&&m.at<bossAt-3);
+    if(!slots.length)continue;
+    const slot=slots[Math.floor(rnd()*slots.length)];
+    slot.type=type;slot.kind=type;slot.hp=HP[type];slot.life=LIFE[type];
+  }
+  sch.sort((a,b)=>a.at-b.at);sch.forEach((m,i)=>m.id=1001+i);
+  const supplies=breaths.map(b=>+((b.start+b.end)/2).toFixed(2));
+  return{schedule:sch,bossHp,breaths,supplies,bossAt,seed:seed||12345};
 }
 const rooms = new Map();
 const code4 = () => { let c; do { c = Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join(''); } while (rooms.has(c)); return c; };
@@ -83,7 +153,7 @@ function broadcast(room,obj){ for(const p of room.players.values()) send(p.ws,ob
 function startStage(room,stage){
   room.stage=stage; room.teamScore=0;
   for(const p of room.players.values()) p.score=0;
-  const seed=Math.floor(Math.random()*100000);
+  const seed=Math.floor(Math.random()*4294967296)>>>0;
   const built=buildSchedule(stage,seed,room.players.size);
   room.monsters=new Map(built.schedule.map(m=>[m.id,{...m,dead:false}]));
   room.bossHp=built.bossHp; room.playing=true;
@@ -155,10 +225,20 @@ function handle(ws,msg){
     m.hp-=(msg.dmg||1);
     let dead=false;
     if(m.hp<=0){dead=true;m.dead=true;
-      const pts=(m.type==='bomb'?-300:m.type==='gold'?900:m.type==='boss'?3000:m.type==='bomber'?450:m.type==='shield'?600:m.type==='summoner'?800:300)+(msg.headshot?250:0);
+      const pts=(m.type==='bomb'?-300:m.type==='gold'?900:m.type==='boss'?3000:m.type==='bomber'?450:m.type==='shield'?600:m.type==='summoner'?800:m.type==='spitter'?550:m.type==='splitter'?650:m.type==='stalker'?650:m.type==='brute'?900:300)+(msg.headshot?250:0);
       p.score=Math.max(0,p.score+pts); room.teamScore+=Math.max(0,pts);
     }
     broadcast(room,{t:'hitResult',mid:m.id,hp:Math.max(0,m.hp),dead,by:p.id,teamScore:room.teamScore,players:pubPlayers(room)});
+    if(dead&&m.type==='splitter'){
+      const elapsed=(Date.now()-room.startedAt)/1000;
+      [-14,14].forEach(off=>{
+        const minion={id:++room.nextId,at:+elapsed.toFixed(2),type:'normal',kind:'jumper',
+          azOff:Math.max(-55,Math.min(55,m.azOff+off)),
+          el:Math.round(Math.random()*20-4),hp:1,life:9000,minion:true,dead:false};
+        room.monsters.set(minion.id,minion);
+        broadcast(room,{t:'summon',monster:minion});
+      });
+    }
     if(dead&&m.type==='boss'){
       room.playing=false;clearTimeout(room.failTimer);clearInterval(room.tickTimer);
       setTimeout(()=>broadcast(room,{t:'stageClear',players:pubPlayers(room),teamScore:room.teamScore}),500);

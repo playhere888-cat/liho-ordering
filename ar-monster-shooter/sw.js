@@ -1,10 +1,10 @@
-/* GARAGE HUNT service worker v9.
+/* GARAGE HUNT service worker v10.
    Update strategy (never stuck on an old version):
    - HTML / navigation: network-first, cache only as offline fallback.
    - assets.js + icons + manifest: stale-while-revalidate.
    - API / websocket / cross-origin: never cached.
    Bump CACHE on every release; old caches are deleted on activate. */
-const CACHE = "garage-hunt-v9";
+const CACHE = "garage-hunt-v10";
 const CORE = ["./", "./manifest.webmanifest", "./icons/icon.svg"];
 
 self.addEventListener("install", (e) => {

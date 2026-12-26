@@ -1035,6 +1035,155 @@ body.lowfx #themeFx{opacity:.35}
 }
 </style>
 <!--/v9-css-->
+<style>
+/*v10-css*/
+/* ===== v10: landscape play / edge-to-edge / size calibration / declutter ===== */
+html,body{margin:0;padding:0;width:100dvw;height:100dvh;overflow:hidden;background:#14042e}
+#cam,#fallbackBg,#stage,#horror,#toxicFog,#dust,#vignette,#flash,#bloodfx,#scan,#grain,#warning,#scopeOverlay{
+  position:fixed;inset:0;width:100dvw;height:100dvh}
+#cam{object-fit:cover;object-position:center center}
+.screen{position:fixed;inset:0;width:100dvw;height:100dvh;
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 12px) calc(var(--sab) + 10px) calc(var(--sal) + 12px)}
+#lobby{justify-content:flex-start;overflow-y:auto;overflow-x:hidden}
+#hud{position:fixed;inset:0;width:100dvw;height:100dvh;pointer-events:none;z-index:20}
+#hud button{pointer-events:auto}
+/* rotate-to-landscape gate */
+#rotatePrompt{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:95;display:none;
+  align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(circle at 82% 8%,#ff2ea655,transparent 34%),
+             radial-gradient(circle at 10% 88%,#22d3ee44,transparent 36%),
+             linear-gradient(180deg,#1b0533f5,#0d0221fa);
+  padding:calc(var(--sat) + 18px) calc(var(--sar) + 18px) calc(var(--sab) + 18px) calc(var(--sal) + 18px)}
+#rotatePrompt.on{display:flex}
+#rotatePrompt .card{max-width:340px}
+#rotatePrompt .phone{width:74px;height:128px;margin:0 auto 22px;border:6px solid #22d3ee;
+  border-radius:16px;position:relative;box-shadow:0 0 22px #22d3ee88,inset 0 0 18px #ff2ea655;
+  animation:rotatePhone 1.6s ease-in-out infinite;background:#0d0221}
+#rotatePrompt .phone:before{content:"";position:absolute;left:50%;top:8px;width:26px;height:5px;
+  transform:translateX(-50%);border-radius:99px;background:#ff2ea6}
+#rotatePrompt .phone:after{content:"👾";position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;font-size:40px}
+@keyframes rotatePhone{0%,22%{transform:rotate(0)}58%,100%{transform:rotate(90deg)}}
+#rotatePrompt h2{margin:0 0 10px;font-size:34px;letter-spacing:3px;color:#fff;
+  text-shadow:3px 3px 0 #be123c,-2px -2px 0 #000,0 0 22px #ff2ea6}
+#rotatePrompt p{margin:0;font-size:16px;font-weight:800;color:#a5f3fc;line-height:1.6}
+#rotatePrompt .small{margin-top:12px;font-size:13px;color:#fda4af}
+/* poison splat (spitter) */
+.poisonSplat{position:fixed;z-index:44;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,#a3e635d9 0 26%,#65a30db8 46%,#36531466 68%,transparent 72%);
+  filter:blur(1px);animation:splatIn .18s ease-out}
+@keyframes splatIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+/* stalker fade phase (gameplay invisibility, eyes/tag stay readable) */
+.monster.stalkerFaded .zimg{opacity:.14!important;filter:brightness(2.4) saturate(.4) drop-shadow(0 0 14px #a855f7)!important}
+.monster.stalkerFaded .groundShadow{opacity:.25}
+/* declutter: removed nodes are display:none via JS removal; keep hint gone */
+#hint{display:none!important}
+/* portrait home size calibration */
+@media (orientation:portrait){
+  .reTitle .jp{font-size:43px;letter-spacing:1px;white-space:nowrap}
+  #homeMenu{gap:11px;width:min(380px,94dvw);margin-top:2.2dvh}
+  .homeBtn{padding:19px 20px;border-radius:16px}
+  .homeBtn .ic{font-size:32px;width:44px}
+  .homeBtn .tt{font-size:26px}
+  .homePanel button.big{padding:15px;font-size:18px}
+  #homeHi{font-size:13px;padding:5px 14px}
+  #installBar{width:min(380px,94dvw);font-size:14px}
+  #neonSign{font-size:14px;padding:7px 10px;top:calc(var(--sat) + 122px)}
+  #crtTile{width:92px;height:72px}
+}
+/* landscape game HUD: thumb-size, safe-area, no overlap */
+@media (orientation:landscape) and (max-height:560px){
+  #topbar{top:calc(var(--sat) + 6px);left:50%;right:auto;transform:translateX(-50%);
+    display:flex;gap:8px}
+  #score{font-size:21px;padding:5px 14px}
+  #timer{font-size:19px;padding:5px 12px}
+  #pauseBtn{top:calc(var(--sat) + 6px);left:calc(var(--sal) + 10px);transform:none;
+    width:48px;height:42px;font-size:17px}
+  #life{left:calc(var(--sal) + 10px);top:calc(var(--sat) + 56px);transform:scale(.85);transform-origin:top left}
+  #stagePill{left:calc(var(--sal) + 10px);top:calc(var(--sat) + 104px);font-size:12px;padding:4px 10px}
+  #combo{left:calc(var(--sal) + 12px);top:calc(var(--sat) + 132px);font-size:25px}
+  #bossbar{top:calc(var(--sat) + 50px);width:min(360px,42dvw)}
+  #radar{right:calc(var(--sar) + 10px);top:calc(var(--sat) + 8px);width:62px;height:62px}
+  #liverank{display:block;right:calc(var(--sar) + 10px);top:calc(var(--sat) + 78px);
+    width:118px;min-width:0;font-size:11px;padding:6px 8px;opacity:.92}
+  #weaponcard{left:calc(var(--sal) + 10px);bottom:calc(var(--sab) + 10px);padding:6px 12px}
+  #ammoBig{font-size:27px}
+  #weaponName{font-size:12px}
+  #weaponSub{font-size:11px}
+  #bullets{display:none}
+  #toolbtns{left:calc(var(--sal) + 10px);bottom:calc(var(--sab) + 104px);flex-direction:row}
+  .toolbtn{padding:8px 12px;font-size:13px;min-height:40px}
+  #bombBtn{left:calc(var(--sal) + 10px);bottom:calc(var(--sab) + 152px);
+    width:64px;height:54px;font-size:13px}
+  body.lefty #bombBtn{left:auto;right:calc(var(--sar) + 10px)}
+  #fire{right:calc(var(--sar) + 16px);bottom:calc(var(--sab) + 14px);
+    width:98px;height:98px;font-size:16px}
+  body.lefty #fire{left:calc(var(--sal) + 16px);right:auto}
+  #viewBtn{right:calc(var(--sar) + 24px);bottom:calc(var(--sab) + 124px);
+    width:66px;height:52px;font-size:12px}
+  body.lefty #viewBtn{left:calc(var(--sal) + 24px);right:auto}
+  #gun{width:min(370px,47dvw);right:calc(var(--sar) - 34px);bottom:calc(var(--sab) - 26px)}
+  body.lefty #gun{left:calc(var(--sal) - 34px);right:auto;transform:scaleX(-1)}
+  #hunter{width:238px;margin-left:-158px;bottom:calc(var(--sab) - 8px)}
+  #toast{bottom:calc(var(--sab) + 16px);font-size:15px;max-width:52dvw}
+  #tutBanner{top:calc(var(--sat) + 8px);padding:8px 14px;max-width:70dvw}
+  #tutText{font-size:21px}
+  #tutSub{font-size:13px}
+  #reloadPrompt{font-size:20px}
+  #result{overflow-y:auto;justify-content:flex-start;
+    padding-top:calc(var(--sat) + 8px);padding-bottom:calc(var(--sab) + 14px)}
+  #result .champ img{height:104px!important}
+  #resultTitle{font-size:36px;margin:2px 0}
+  #resultScore{font-size:19px;margin:4px 0 8px}
+  #rank{font-size:14px}
+  #result .reMenu{display:inline-block;margin:4px 4px 0}
+  #result .reMenu button{padding:11px 22px;font-size:17px}
+  #vsHud .vsHpBox{font-size:13px}
+  /* landscape lobby (if user rotates on home) stays usable */
+  #homeMenu{flex-direction:row;flex-wrap:wrap;width:min(680px,96dvw);margin-top:8px;gap:9px}
+  .homeBtn{flex:1 1 42%;padding:13px 15px}
+  .homeBtn .tt{font-size:20px}
+  .reTitle .jp{font-size:34px}
+  #homeBoss{height:94dvh}
+}
+/* v10 natural color grade: no yellow sepia, no stacked saturation.
+   Neon pink/blue stays in UI + ambient glow, not on monster bodies. */
+#cam{filter:contrast(1.08) saturate(1.0) brightness(.92)}
+#fallbackBg{filter:contrast(1.05) saturate(.95) brightness(.92)}
+.monster{filter:drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000)
+  drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000) saturate(.92) contrast(1.05)}
+.monster .zimg,.zimg{filter:saturate(.95) contrast(1.06) brightness(1.0)
+  drop-shadow(0 12px 14px #000b)!important}
+.monster.locked .zimg{filter:saturate(1.05) contrast(1.1) brightness(1.05)
+  drop-shadow(0 0 18px #dc2626)!important}
+.monster.bossBig .zimg{filter:saturate(.98) contrast(1.08) brightness(1.02)
+  drop-shadow(0 18px 20px #000c)!important}
+#gunImg{filter:saturate(.72) hue-rotate(-6deg) contrast(1.08) brightness(.98)
+  drop-shadow(0 16px 18px #000c)}
+#hunterImg{filter:saturate(.92) contrast(1.06) brightness(1.0)
+  drop-shadow(0 14px 16px #000c)}
+#homeBoss{filter:saturate(.8) hue-rotate(-8deg) brightness(.97) contrast(1.08) drop-shadow(-14px 18px 24px #000c)}
+.guideRow img{filter:saturate(.95) contrast(1.05)}
+/* iOS add-to-home-screen one-time fullscreen hint */
+#fsHint{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;
+  background:#0d0221d9;padding:calc(var(--sat) + 16px) calc(var(--sar) + 16px)
+  calc(var(--sab) + 16px) calc(var(--sal) + 16px)}
+#fsHint.on{display:flex}
+#fsHint .card{width:min(360px,94dvw);background:linear-gradient(180deg,#1b0533,#0d0221);
+  border:4px solid #ff2ea6;border-radius:18px;padding:22px 20px;text-align:center;
+  box-shadow:0 0 28px #ff2ea666,8px 8px 0 #000}
+#fsHint h2{margin:0 0 8px;font-size:25px;letter-spacing:2px;color:#fff;
+  text-shadow:3px 3px 0 #be123c,0 0 18px #ff2ea6}
+#fsHint p{margin:0 0 14px;font-size:15px;font-weight:800;color:#a5f3fc;line-height:1.65}
+#fsHint .steps{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+#fsHint .step{flex:1;background:#ffffff14;border:2px solid #22d3ee;border-radius:12px;
+  padding:10px 4px;font-size:13px;font-weight:900;color:#fff;line-height:1.5}
+#fsHint .step b{display:block;font-size:24px;margin-bottom:2px}
+#fsHint button{width:100%;padding:15px;border-radius:12px;border:3px solid #000;
+  background:linear-gradient(180deg,#ff2ea6,#be185d);color:#fff;
+  font-size:18px;font-weight:900;box-shadow:0 6px 0 #000}
+
+</style>
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
@@ -1821,33 +1970,101 @@ window.__tut=TUT;window.__tutCheck=tutCheck;window.__tutSetup=tutSetup;window.__
 /* ===== v6: 90s fixed, modes, campaign, coop, direction alerts, TPS ===== */
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
 function buildSchedule(stage,seed,players){
+  /* v10 random rhythm: seeded RNG drives interval / burst / pincer / quiet /
+     direction / type mix / breath windows / boss time. Same seed = same
+     schedule (daily challenge + co-op sync); new seed = new rhythm. */
   const rnd=mulberry(seed||12345),sch=[];let id=1000;
-  const sectors=[-50,-30,-12,0,12,30,50,0,-42,42];
-  let t=1.0,i=0;
-  const gap0=Math.max(1.35,2.5-stage*.12);
-  while(t<63){
-    if((t>28&&t<33)||(t>56&&t<60)){t+=.7;continue;}
+  const HP={gold:1,bomb:1,bomber:2,shield:3,summoner:4,spitter:2,splitter:3,stalker:2,brute:7};
+  const LIFE={gold:5200,bomb:15000,bomber:9000,shield:16000,summoner:18000,spitter:14000,splitter:15000,stalker:13000,brute:22000};
+  const bossAt=+(60+rnd()*10).toFixed(2);
+  const breaths=[];
+  const b1s=22+rnd()*12,b1l=3+rnd()*3;
+  breaths.push({start:+b1s.toFixed(2),end:+(b1s+b1l).toFixed(2)});
+  const b2s=Math.min(44+rnd()*12,bossAt-9),b2l=3+rnd()*3.5;
+  breaths.push({start:+b2s.toFixed(2),end:+Math.min(b2s+b2l,bossAt-3).toFixed(2)});
+  const inBreath=t=>breaths.some(b=>t>=b.start&&t<b.end);
+  const pickType=t=>{
     const r=rnd();
-    const type=r<.06?"gold":r<.14?"bomb":r<.20?"bomber":r<.26?"shield":(r<.30&&t>14)?"summoner":"normal";
-    const kind=type==="normal"||type==="gold"||type==="bomb"?["jumper","flyer","peeker"][Math.floor(rnd()*3)]:type;
-    sch.push({id:++id,at:+t.toFixed(2),type,kind,azOff:sectors[i%sectors.length]+Math.round(rnd()*16-8),el:Math.round(rnd()*30-6),hp:type==="shield"?3:type==="summoner"?4:type==="bomber"||kind==="peeker"?2:1,life:type==="gold"?5200:type==="bomber"?9000:type==="shield"?16000:type==="summoner"?18000:15000});
-    i++;t+=gap0*(1-t/160)+rnd()*.55;
-  }
-  const bossHp=Math.round((16+stage*4)*(players>1?1+(players-1)*.7:1));
-  sch.push({id:++id,at:66,type:"boss",kind:"boss",azOff:0,el:2,hp:bossHp,life:26000});
-  sch.push({id:++id,at:72,type:"normal",kind:"flyer",azOff:-35,el:14,hp:1,life:14000});
-  sch.push({id:++id,at:77,type:"normal",kind:"jumper",azOff:35,el:0,hp:1,life:13000});
-  sch.push({id:++id,at:82,type:"gold",kind:"gold",azOff:0,el:8,hp:1,life:5200});
-  /* v8: guarantee each new monster appears at least once */
-  for(const [at,type,hp,life,azOff] of [[9,"bomber",2,9000,-18],[14,"summoner",4,18000,16],[20,"shield",3,16000,-10]]){
-    if(!sch.some(m=>m.type===type&&m.at<=at+2)){
-      const slot=sch.find(m=>m.at>=at&&(m.type==="normal"||m.type==="bomb"));
-      if(slot)Object.assign(slot,{type,kind:type,hp,life,azOff});
-      else sch.push({id:++id,at,type,kind:type,azOff,el:4,hp,life});
+    if(r<.05)return"gold";
+    if(r<.11)return"bomb";
+    if(r<.16)return"bomber";
+    if(r<.21)return"shield";
+    if(r<.245&&t>14)return"summoner";
+    if(r<.295)return"spitter";
+    if(r<.34)return"splitter";
+    if(r<.385)return"stalker";
+    if(r<.42&&t>18)return"brute";
+    return"normal";
+  };
+  const azRand=()=>{ /* uniform + center bias mix, always within +-58 */
+    const u=rnd()*2-1;
+    return Math.round((rnd()<.45?u*Math.abs(u):u)*58);
+  };
+  const push=(at,type,azOff)=>{
+    if(at>=89)return;
+    const kind=(type==="normal"||type==="gold"||type==="bomb")
+      ?["jumper","flyer","peeker"][Math.floor(rnd()*3)]:type;
+    const hp=HP[type]||(kind==="peeker"?2:1);
+    const life=Math.round((LIFE[type]||15000)*(.88+rnd()*.24));
+    sch.push({id:++id,at:+at.toFixed(2),type,kind,
+      azOff:azOff!==undefined?Math.max(-58,Math.min(58,Math.round(azOff))):azRand(),
+      el:Math.round(rnd()*34-8),hp,life});
+  };
+  const base=Math.max(1.5,2.6-stage*.15);
+  let t=.8+rnd()*1.2,force=false;
+  while(t<bossAt-2&&sch.length<46){
+    if(inBreath(t)){const b=breaths.find(b=>t>=b.start&&t<b.end);t=b.end+rnd()*.3;force=true;continue;}
+    const ev=force?0.99:rnd();force=false;
+    if(ev<.12){ /* sudden burst: 2-4 in quick succession */
+      const n=2+Math.floor(rnd()*3),cluster=rnd()<.5,center=azRand()*.6;
+      for(let k=0;k<n;k++)push(t+k*(.25+rnd()*.45),pickType(t),
+        cluster?center+(rnd()*36-18):undefined);
+      t+=n*.6+rnd()*1.4;
+    }else if(ev<.22){ /* pincer: left + right at once */
+      push(t,pickType(t),-(28+rnd()*28));
+      push(t+rnd()*.3,pickType(t),28+rnd()*28);
+      t+=.8+rnd()*1.6;
+    }else if(ev<.32){ /* short silence, then one */
+      t+=2+rnd()*2.2;
+      if(!inBreath(t)&&t<bossAt-2)push(t,pickType(t));
+      t+=.6+rnd()*1.4;
+    }else{
+      push(t,pickType(t));
+      const ramp=1-t/240;
+      const pace=sch.length<t*.42?.55:sch.length>t*.62?1.6:1;
+      const gap=Math.max(.45,Math.min(4.2,-Math.log(1-rnd())*base*1.02*ramp*pace));
+      t+=gap;
     }
   }
-  sch.sort((a,b)=>a.at-b.at); sch.forEach((m,i)=>m.id=1001+i);
-  return{schedule:sch,bossHp};
+  const bossHp=Math.round((16+stage*4)*(players>1?1+(players-1)*.7:1));
+  sch.push({id:++id,at:bossAt,type:"boss",kind:"boss",
+    azOff:Math.round(rnd()*30-15),el:2,hp:bossHp,life:26000});
+  const escorts=2+Math.floor(rnd()*3);
+  for(let k=0;k<escorts;k++){
+    const at=Math.min(87,bossAt+4+rnd()*12);
+    push(at,rnd()<.25?"gold":pickType(at));
+  }
+  /* fill over-long silences (gap into a breath window) */
+  sch.sort((a,b)=>a.at-b.at);
+  for(let i=1;i<sch.length;i++){
+    if(sch[i].at-sch[i-1].at>8.5&&sch[i].at<=bossAt){
+      let at=sch[i-1].at+Math.min(5,(sch[i].at-sch[i-1].at)/2);
+      const b=breaths.find(b=>at>=b.start&&at<b.end);
+      if(b&&b.start-1>sch[i-1].at+2)at=b.start-1;
+      push(at,"normal");sch.sort((a,b)=>a.at-b.at);i=1;
+    }
+  }
+  /* guarantee every special type appears at least once, at a random slot */
+  for(const type of["bomber","shield","summoner","spitter","splitter","stalker","brute"]){
+    if(sch.some(m=>m.type===type))continue;
+    const slots=sch.filter(m=>(m.type==="normal"||m.type==="bomb")&&m.at>5&&m.at<bossAt-3);
+    if(!slots.length)continue;
+    const slot=slots[Math.floor(rnd()*slots.length)];
+    slot.type=type;slot.kind=type;slot.hp=HP[type];slot.life=LIFE[type];
+  }
+  sch.sort((a,b)=>a.at-b.at);sch.forEach((m,i)=>m.id=1001+i);
+  const supplies=breaths.map(b=>+((b.start+b.end)/2).toFixed(2));
+  return{schedule:sch,bossHp,breaths,supplies,bossAt,seed:seed||12345};
 }
 function panBeep(pan,freq,dur){
   try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();
@@ -4425,5 +4642,593 @@ if(homeHiEl) homeHiEl.innerHTML = homeHiEl.innerHTML.replace("v8","v9");
 })();
 </script>
 <!--/v9-js-->
+<!--v10-js-->
+<script>
+/* ===== v10: landscape play / random rhythm / 4 new monsters /
+   edge-to-edge fullscreen / natural color / declutter ===== */
+(function(){
+"use strict";
+const V10 = window.__v10 = {version:"v10", removed:[], autoPaused:false,
+  lockResult:"none", fsHintShown:false, supplies:[], breaths:[]};
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = ()=> (window.matchMedia &&
+    matchMedia("(display-mode: standalone)").matches) ||
+  navigator.standalone === true || !!document.fullscreenElement;
+V10.isStandalone = isStandalone;
+const isLandscape = ()=> window.innerWidth > window.innerHeight;
+V10.isLandscape = isLandscape;
+
+/* ---------- natural color: theme camera grades without sepia ---------- */
+if(window.__v8 && window.__v8.themes){
+  const camGrades = [
+    "contrast(1.08) saturate(.98) brightness(.92)",
+    "contrast(1.08) saturate(1.05) brightness(.94)",
+    "hue-rotate(10deg) contrast(1.08) saturate(.95) brightness(.86)"];
+  window.__v8.themes.forEach((th,i)=>{ th.cam = camGrades[i % camGrades.length]; });
+}
+
+/* ---------- declutter: remove / hide redundant text & buttons ---------- */
+(function declutter(){
+  const hide = (sel,label)=>{
+    document.querySelectorAll(sel).forEach(e=>{ e.style.display="none"; });
+    V10.removed.push(label);
+  };
+  const kill = (sel,label)=>{
+    document.querySelectorAll(sel).forEach(e=>e.remove());
+    V10.removed.push(label);
+  };
+  kill("#sellPoints","首頁三賣點宣傳文字");
+  kill(".reTitle .sub","首頁副標");
+  kill(".homeBtn .ss","四入口說明小字");
+  hide("#lobby .reMenu","舊街機選單(NEW GAME/CONTINUE/TUTORIAL)");
+  hide("#modeRow","舊模式列");
+  hide(".insertcoin,.pressstart,.hiscore","INSERT COIN/1UP/HI-SCORE 假排行榜");
+  hide(".reFoot","首頁底部說明文字");
+  hide("#calibBtn","校準正面按鈕(已自動校準)");
+  hide("#sensBtn","靈敏度按鈕(設定裡有)");
+  hide("#hint","遊戲底部提示文字");
+  hide("#taunt","結算嘲諷文字");
+  const short = (id,text)=>{ const e=$(id); if(e) e.textContent=text; };
+  short("homeArcade","▶ 街機");
+  short("homeRescue","🧍 救援");
+  short("homeNoCam","沒相機");
+  short("homeTutorial","📖 教學");
+  short("homeFree","🎯 自由練習");
+  short("homeCampaignStart","▶ 開始闖關");
+  short("coopStartBtn","開始破關");
+  short("copyInviteBtn","複製邀請");
+  const il=$("inviteLink"); if(il) il.placeholder="邀請連結";
+  const cs=$("coopStatus"); if(cs && cs.textContent.includes("建立房間"))
+    cs.textContent="建立房間，傳連結給好友";
+  V10.removed.push("面板按鈕文字縮短(街機/救援/教學等)");
+})();
+/* view button: one label, no VIEW wrap */
+const _setViewV10 = setView;
+setView = function(v){ _setViewV10(v);
+  const b=$("viewBtn"); if(b) b.textContent = v==="tps" ? "第一人稱" : "第三人稱"; };
+window.__setView = setView;
+
+/* ---------- 4 new monsters ---------- */
+const NEW10 = ["spitter","splitter","stalker","brute"];
+const INFO10 = {
+  spitter:{name:"吐毒殭屍",hp:2,life:14000,bonus:250,size:252,
+    tag:"☣ 吐毒殭屍・先打牠",
+    desc:"每幾秒朝你吐毒液糊住畫面、打斷連殺，優先打掉。"},
+  splitter:{name:"分裂殭屍",hp:3,life:15000,bonus:350,size:262,
+    tag:"✂ 分裂殭屍・死後分裂",
+    desc:"打死會分裂成兩隻小殭屍，留好子彈再收尾。"},
+  stalker:{name:"閃現殭屍",hp:2,life:13000,bonus:350,size:242,
+    tag:"👁 閃現殭屍・盯住眼睛",
+    desc:"會隱形閃現換位置，隱形時只剩眼睛發亮。"},
+  brute:{name:"重裝殭屍",hp:7,life:22000,bonus:600,size:312,
+    tag:"🛡 重裝殭屍・集火",
+    desc:"血厚走得慢，靠近扣 2 命，集火打頭最快。"}
+};
+V10.newTypes = NEW10; V10.newInfo = INFO10;
+NEW10.forEach(t=>{ ZOMBIEIMG[t] = "assets/zombie-"+t+".webp"; });
+
+const _spawnV10 = spawn;
+spawn = function(type, opts){
+  opts = opts || {};
+  const m = _spawnV10(type, opts);
+  if(NEW10.includes(m.type)){
+    const info = INFO10[m.type];
+    if(opts.hp===undefined) m.hp = info.hp;
+    if(opts.life===undefined) m.life = info.life;
+    m.size = info.size;
+    if(m.type==="brute") m.drift *= .35;
+    m.node.dataset.type = m.type;
+    const img = m.node.querySelector("img.zimg");
+    if(img){
+      img.src = (window.__ASSETS||{})["zombie-"+m.type+".webp"] || ZOMBIEIMG[m.type];
+      img.style.height = (m.size*1.55)+"px";
+    }
+    if(!m.node.querySelector(".tag")){
+      const tag=document.createElement("span");
+      tag.className="tag "+m.type; tag.textContent=info.tag;
+      m.node.appendChild(tag);
+    }
+    /* first appearance: one-line hint, remembered */
+    const seenKey = "kaijuSeen:"+m.type;
+    if(!G.tut && !localStorage.getItem(seenKey)){
+      localStorage.setItem(seenKey,"1");
+      showToast(info.tag+"："+info.desc, 3200);
+    }
+  }
+  return m;
+};
+window.__spawnAt = (type,azOff,el)=>{
+  const m=spawn(type||"normal",{azOff:azOff||0,el:(el||0)+G.viewEl});
+  G.lockId=(nearestTarget()||{}).id||null; render(); return m.id;};
+window.__spawnAtCenter = type=>window.__spawnAt(type,0,0);
+
+/* practice guide rows for the new four */
+(function guide10(){
+  const guide = $("monsterGuide"); if(!guide) return;
+  NEW10.forEach(t=>{
+    const info=INFO10[t];
+    const row=document.createElement("div"); row.className="guideRow";
+    row.innerHTML='<img data-guide10-img="'+t+'" alt="">'
+      +'<div><div class="gt">'+info.name+'</div>'
+      +'<div class="gd">'+info.desc+'</div></div>'
+      +'<button data-try10="'+t+'">試打</button>';
+    guide.appendChild(row);
+  });
+  const setImgs=()=>guide.querySelectorAll("img[data-guide10-img]").forEach(im=>{
+    im.src=(window.__ASSETS||{})["zombie-"+im.dataset.guide10Img+".webp"]
+      || ZOMBIEIMG[im.dataset.guide10Img];});
+  setImgs(); window.addEventListener("kaiju-assets",setImgs);
+  guide.querySelectorAll("button[data-try10]").forEach(b=>b.onclick=async()=>{
+    const type=b.dataset.try10;
+    G.mode="arcade"; document.body.dataset.mode="arcade";
+    if(window.__v7&&window.__v7.ensureAudio)window.__v7.ensureAudio();
+    await enableSensor(); await enableCamera(); G.baseHeading=null;
+    startGame(); G.tut=true; G.freePractice=true; G.time=999;
+    setTimeout(()=>{
+      if(G.state!=="playing")return;
+      window.__clearMonsters();
+      const m=spawn(type,{azOff:0,el:0}); m.drift=0; render();
+      showToast(INFO10[type].name+"："+INFO10[type].desc,3600);
+    },650);
+  });
+})();
+
+/* splitter death splits + kill bonuses (solo; co-op server spawns minions) */
+const _hitV10 = hitMonster;
+hitMonster = function(best,extra,fromNet){
+  const wasAlive = best && G.monsters.includes(best);
+  const type = best && best.type;
+  const azOff = best ? clamp(wrap(best.az-G.viewAz),-55,55) : 0;
+  const el = best ? best.el : 0;
+  _hitV10(best,extra,fromNet);
+  const killed = wasAlive && !G.monsters.includes(best);
+  if(killed && NEW10.includes(type) && G.mode!=="coop"){
+    G.score += INFO10[type].bonus; updateHud();
+    if(type==="splitter" && G.state==="playing"){
+      [-14,14].forEach(off=>{
+        const m=spawn("normal",{azOff:clamp(azOff+off,-55,55),el:el,
+          hp:1,life:9000,minion:true});
+        m.drift = Math.abs(m.drift)*(off<0?-1:1);
+      });
+      popup("✂ 分裂了！","#f0abfc"); beep(300,.18,"sawtooth",.14);
+      render();
+    }
+  }
+};
+window.__hitMonster = hitMonster;
+
+/* ---------- random-rhythm meta: breaths + supplies derived from schedule ---------- */
+function deriveMeta(schedule){
+  const boss = schedule.find(m=>m.type==="boss");
+  const bossAt = boss ? boss.at : 66;
+  const gaps=[];
+  const pre = schedule.filter(m=>m.at<=bossAt);
+  for(let i=1;i<pre.length;i++){
+    const g = pre[i].at - pre[i-1].at;
+    if(g>=3.2) gaps.push({start:pre[i-1].at,end:pre[i].at,gap:g});
+  }
+  gaps.sort((a,b)=>b.gap-a.gap);
+  const breaths = gaps.slice(0,2).sort((a,b)=>a.start-b.start);
+  return {breaths, supplies:breaths.map(b=>+((b.start+b.end)/2).toFixed(2)), bossAt};
+}
+V10.deriveMeta = deriveMeta;
+
+/* ---------- loop: supplies, breathing, new-monster behavior ---------- */
+function damage10(why,amount){
+  G.life -= amount;
+  popup("DAMAGE","#ef4444");
+  const bf=$("bloodfx"); if(bf){ bf.style.opacity=1;
+    setTimeout(()=>bf.style.opacity=G.life<=2?.55:0,650); }
+  beep(58,.16,"sine",.3); setTimeout(()=>beep(52,.2,"sine",.3),190);
+  if(navigator.vibrate) navigator.vibrate([70,40,70]);
+  V10.lastDamage={at:performance.now(),why,amount,life:G.life};
+  updateHud();
+  if(G.life<=0 && G.state==="playing") endGame(false);
+}
+function poisonSplat(){
+  const s=document.createElement("div"); s.className="poisonSplat";
+  const size=130+Math.random()*150;
+  s.style.width=size+"px"; s.style.height=size+"px";
+  s.style.left=(18+Math.random()*56)+"dvw";
+  s.style.top=(14+Math.random()*48)+"dvh";
+  document.body.appendChild(s);
+  setTimeout(()=>{ s.style.transition="opacity .5s"; s.style.opacity=0;
+    setTimeout(()=>s.remove(),520); },1250);
+  V10.lastSpit={at:performance.now()};
+}
+const _loopV10 = loop;
+loop = function(t){
+  if(G.state==="playing" && !G.paused){
+    /* new types expiry (v6 loop only damages normal; v8 shield/summoner) */
+    if(!G.tut){
+      for(const m of [...G.monsters]){
+        if(NEW10.includes(m.type) && t-m.born>m.life){
+          removeMonster(m);
+          damage10(m.type, m.type==="brute"?2:1);
+          if(G.state!=="playing") return;
+        }
+      }
+    }
+    for(const m of G.monsters){
+      if(m.type==="spitter"){
+        m.spitCount = m.spitCount||0;
+        const due = m.born + 3800 + m.spitCount*4800;
+        if(t>=due){
+          m.spitCount++;
+          if(project(m).vis){
+            poisonSplat(); G.combo=0;
+            popup("☣ 毒液！","#a3e635"); beep(420,.16,"sawtooth",.1);
+          }
+        }
+      }else if(m.type==="stalker"){
+        const age=t-m.born, cycle=Math.floor(age/3200), phase=age%3200;
+        m.node.classList.toggle("stalkerFaded", phase<1150 && age>400);
+        if(m.stalkCycle===undefined) m.stalkCycle=cycle;
+        if(cycle!==m.stalkCycle){
+          m.stalkCycle=cycle;
+          const dir=Math.random()<.5?-1:1;
+          const rel=clamp(wrap(m.az-G.viewAz)+dir*(28+Math.random()*20),-58,58);
+          m.az=wrap(G.viewAz+rel);
+          m.el=clamp(m.el+(Math.random()*24-12),-8,28);
+          beep(1250,.07,"sine",.05);
+          V10.lastStalkTeleport={at:t,azOff:Math.round(rel)};
+        }
+      }
+    }
+    /* random supply during breath windows (fixed 30/57 disabled at start) */
+    if(!G.tut && V10.supplies.length){
+      const elapsed=G.duration-G.time;
+      V10.supplies.forEach((at,i)=>{
+        const key="v10s"+i;
+        if(elapsed>=at && !G.supplyFlags[key]){
+          G.supplyFlags[key]=1;
+          if(G.life<5){ G.life++; showToast("喘息補給：生命 +1");
+            popup("+1 LIFE","#4ade80"); }
+          else { dropWeapon(); showToast("喘息補給：武器箱！"); }
+          beep(880,.14,"triangle",.14); updateHud();
+          V10.lastSupply={at:elapsed,life:G.life};
+        }
+      });
+      G.breathing = V10.breaths.some(b=>elapsed>=b.start&&elapsed<b.end);
+    }
+  }
+  _loopV10(t);
+  /* breathing flag after legacy loop (it overwrites with fixed windows) */
+  if(G.state==="playing" && !G.paused && V10.breaths.length){
+    const elapsed=G.duration-G.time;
+    G.breathing = V10.breaths.some(b=>elapsed>=b.start&&elapsed<b.end);
+  }
+};
+
+/* edge direction arrows: landscape FOV is wide, so monsters near the edge
+   (|dx|>42) also get an arrow, not only fully off-screen ones */
+const _renderV10 = render;
+render = function(){
+  _renderV10();
+  const stage=$("stage"); if(!stage) return;
+  let count=document.querySelectorAll(".dirArrow").length;
+  const edge=G.monsters
+    .map(m=>({m,p:project(m)}))
+    .filter(x=>Math.abs(x.p.dx)>42||Math.abs(x.p.dy)>30)
+    .sort((a,b)=>(b.m.type==="boss")-(a.m.type==="boss"));
+  for(const {m,p} of edge){
+    if(count>=6) break;
+    const horiz=Math.abs(p.dx)>=Math.abs(p.dy);
+    /* skip if legacy render already arrowed this direction off-screen */
+    if(!p.vis) continue;
+    const a=document.createElement("div");
+    a.className="dirArrow"+(m.type==="boss"?" boss":m.type==="gold"?" gold":"");
+    a.dataset.dir=horiz?(p.dx>0?"right":"left"):(p.dy>0?"up":"down");
+    a.textContent=horiz?(p.dx>0?"▶":"◀"):(p.dy>0?"▲":"▼");
+    a.style.left=clamp(p.x,5,95)+"%"; a.style.top=clamp(p.y,9,89)+"%";
+    a.style.fontSize=(m.type==="boss"?46:32)+"px";
+    stage.appendChild(a); count++;
+  }
+};
+window.__render = render;
+
+/* ---------- landscape gate + fullscreen ---------- */
+const rotatePrompt=document.createElement("div");
+rotatePrompt.id="rotatePrompt";
+rotatePrompt.innerHTML='<div class="card"><div class="phone"></div>'
+  +'<h2>請把手機轉橫</h2>'
+  +'<p>GARAGE HUNT 橫式開打<br>轉橫自動開始</p>'
+  +'<p class="small">注意周圍桌椅與其他客人・站穩再射</p></div>';
+document.body.appendChild(rotatePrompt);
+
+const fsHint=document.createElement("div");
+fsHint.id="fsHint";
+fsHint.innerHTML='<div class="card"><h2>全螢幕開打</h2>'
+  +'<p>iPhone Safari 網址列拿不掉。<br>加入主畫面，從圖示開就是全螢幕、沒有網址列。</p>'
+  +'<div class="steps">'
+  +'<div class="step"><b>⬆️</b>點分享</div>'
+  +'<div class="step"><b>➕</b>加入主畫面</div>'
+  +'<div class="step"><b>🎮</b>從圖示開</div></div>'
+  +'<button id="fsHintClose">知道了，開始玩</button></div>';
+document.body.appendChild(fsHint);
+let fsHintPaused=false;
+function showFsHint(force){
+  if(isStandalone() && !force) return false;
+  if(!force && localStorage.getItem("kaijuFsHintSeen")) return false;
+  fsHint.classList.add("on"); V10.fsHintShown=true;
+  if(G.state==="playing" && !G.paused && window.__setPaused){
+    window.__setPaused(true); fsHintPaused=true;
+  }
+  return true;
+}
+V10.showFsHint=showFsHint;
+$("fsHintClose").onclick=()=>{
+  localStorage.setItem("kaijuFsHintSeen","1");
+  fsHint.classList.remove("on");
+  if(fsHintPaused && window.__setPaused && isLandscape()){
+    window.__setPaused(false);
+  }
+  fsHintPaused=false; gateCheck();
+};
+
+function tryLockLandscape(){
+  const el=document.documentElement;
+  const lock=()=>{
+    if(screen.orientation && screen.orientation.lock){
+      screen.orientation.lock("landscape")
+        .then(()=>{ V10.lockResult="locked"; })
+        .catch(()=>{ V10.lockResult="lock-rejected"; });
+    }else V10.lockResult="lock-unsupported";
+  };
+  if(document.fullscreenElement){ lock(); return; }
+  if(el.requestFullscreen){
+    try{
+      const p=el.requestFullscreen({navigationUI:"hide"});
+      if(p&&p.then) p.then(()=>{ V10.lockResult="fullscreen"; lock(); })
+                     .catch(()=>{ V10.lockResult="fullscreen-rejected"; lock(); });
+      else lock();
+    }catch(e){ V10.lockResult="fullscreen-error"; lock(); }
+  }else{
+    V10.lockResult="fullscreen-unsupported"; lock();
+  }
+}
+V10.tryLockLandscape=tryLockLandscape;
+
+/* fullscreen button: home + pause menu, icon only */
+const fsSupported = ()=> !!document.documentElement.requestFullscreen;
+function makeFsBtn(id){
+  const b=document.createElement("button");
+  b.id=id; b.className="fsBtn"; b.type="button";
+  b.setAttribute("aria-label","全螢幕");
+  b.textContent="⛶";
+  b.onclick=()=>{
+    if(document.fullscreenElement){
+      document.exitFullscreen && document.exitFullscreen().catch(()=>{});
+      return;
+    }
+    if(!fsSupported() || (isIOS && !document.fullscreenElement &&
+        !/ipad/i.test(navigator.userAgent))){
+      /* iPhone Safari: no element fullscreen API -> add-to-home steps */
+      V10.lockResult="iphone-no-fullscreen-api";
+      showFsHint(true);
+      return;
+    }
+    tryLockLandscape();
+  };
+  return b;
+}
+const fsStyle=document.createElement("style");
+fsStyle.textContent=
+  ".fsBtn{width:50px;height:50px;border-radius:50%;border:3px solid #000;"
+  +"outline:2px solid #22d3ee;background:#0d0221e6;color:#a5f3fc;font-size:24px;"
+  +"font-weight:900;box-shadow:0 6px 0 #000;cursor:pointer;line-height:1}"
+  +"#fsHomeBtn{position:absolute;top:calc(var(--sat) + 10px);"
+  +"right:calc(var(--sar) + 72px);z-index:5}"
+  +"#fsPauseBtn{display:block;margin:14px auto 0}";
+document.head.appendChild(fsStyle);
+const lobbyEl=$("lobby");
+const fsHomeBtn=makeFsBtn("fsHomeBtn");
+if(lobbyEl) lobbyEl.appendChild(fsHomeBtn);
+const pauseCard=document.querySelector(".pauseCard");
+const fsPauseBtn=makeFsBtn("fsPauseBtn");
+if(pauseCard) pauseCard.appendChild(fsPauseBtn);
+function refreshFsBtns(){
+  const standalonePwa = navigator.standalone===true ||
+    (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  [fsHomeBtn,fsPauseBtn].forEach(b=>{
+    if(!b) return;
+    b.style.display = standalonePwa ? "none" : "";
+    b.textContent = document.fullscreenElement ? "✕" : "⛶";
+    b.setAttribute("aria-label", document.fullscreenElement?"退出全螢幕":"全螢幕");
+  });
+  V10.fsBtnState = standalonePwa ? "hidden-standalone"
+    : document.fullscreenElement ? "exit" : "enter";
+}
+V10.refreshFsBtns=refreshFsBtns;
+document.addEventListener("fullscreenchange",refreshFsBtns);
+refreshFsBtns();
+
+function inGame(){
+  return G.state==="playing" ||
+    (window.__v9 && window.__v9.vs && window.__v9.vs.playing);
+}
+function gateCheck(){
+  const playing=inGame();
+  document.body.classList.toggle("inGame",!!playing);
+  if(playing && !isLandscape()){
+    rotatePrompt.classList.add("on");
+    if(G.state==="playing" && !G.paused && window.__setPaused &&
+       !fsHint.classList.contains("on")){
+      window.__setPaused(true); V10.autoPaused=true;
+    }
+  }else{
+    rotatePrompt.classList.remove("on");
+    if(playing && isLandscape() && V10.autoPaused && G.paused &&
+       window.__setPaused && !fsHint.classList.contains("on")){
+      window.__setPaused(false); V10.autoPaused=false;
+    }
+    if(!playing) V10.autoPaused=false;
+  }
+  refreshFsBtns();
+}
+V10.gateCheck=gateCheck;
+window.addEventListener("resize",gateCheck);
+window.addEventListener("orientationchange",()=>setTimeout(gateCheck,60));
+setInterval(gateCheck,300);
+rotatePrompt.addEventListener("click",tryLockLandscape);
+/* start buttons: fullscreen+lock inside the user gesture */
+document.addEventListener("click",e=>{
+  if(e.target.closest("#homeArcade,#homeRescue,#homeNoCam,#homeDaily,"
+    +"#homeCampaignStart,#homeTutorial,#homeFree,#coopStartBtn,"
+    +"#againBtn,#nextBtn,#tutDoneBtn,#vsStartBtn,[data-try],[data-try10]")){
+    tryLockLandscape();
+  }
+},true);
+
+/* ---------- sensor: orientation-agnostic azimuth/elevation ----------
+   Camera forward from alpha/beta/gamma rotation matrix, so portrait and
+   landscape (either side) aim + raise-to-reload work the same. */
+let sensorHandler10=null;
+V10.rawAz=null; V10.rawEl=null; V10.baseAz=null; V10.baseEl=null;
+function azElFromOrientation(alpha,beta,gamma){
+  const a=alpha*Math.PI/180,b=beta*Math.PI/180,g=gamma*Math.PI/180;
+  const dx=-Math.sin(g), dy=Math.cos(g)*Math.sin(b), dz=-Math.cos(g)*Math.cos(b);
+  const wx=dx*Math.cos(a)-dy*Math.sin(a);
+  const wy=dx*Math.sin(a)+dy*Math.cos(a);
+  return {az:Math.atan2(wx,wy)*180/Math.PI,
+          el:Math.asin(Math.max(-1,Math.min(1,dz)))*180/Math.PI};
+}
+V10.azElFromOrientation=azElFromOrientation;
+enableSensor = async function(){
+  try{
+    if(typeof DeviceOrientationEvent!=="undefined" &&
+       DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=="granted") return;
+    }
+    if(sensorHandler10) return;
+    sensorHandler10=e=>{
+      if(e.alpha==null && e.webkitCompassHeading==null) return;
+      G.sensor=true;
+      const heading=e.webkitCompassHeading!=null
+        ? e.webkitCompassHeading : wrap(360-(e.alpha||0));
+      G.rawHeading=heading; G.rawBeta=e.beta??90;
+      let az,el;
+      if(e.alpha!=null && e.beta!=null && e.gamma!=null){
+        const v=azElFromOrientation(e.alpha,e.beta,e.gamma);
+        az=v.az; el=v.el;
+      }else{ az=heading; el=(90-(e.beta??90)); }
+      V10.rawAz=az; V10.rawEl=el;
+      if(V10.baseAz===null || G.pendingCalib){
+        V10.baseAz=az; V10.baseEl=el;
+        G.baseHeading=heading; G.baseBeta=G.rawBeta;
+        G.pendingCalib=false; G.autoCalibrated=true;
+      }
+      const sens=SENS[G.sensIdx][1];
+      G.tgtAz=wrap(wrap(az-V10.baseAz)*sens);
+      /* sign preserved: muzzle up -> tgtEl negative -> reload at |30| */
+      G.tgtEl=clamp(-(el-V10.baseEl)*sens,-55,55);
+    };
+    window.addEventListener("deviceorientation",sensorHandler10);
+  }catch(e){}
+};
+const _calibrateV10 = calibrate;
+calibrate = function(notify){
+  if(V10.rawAz!==null){ V10.baseAz=V10.rawAz; V10.baseEl=V10.rawEl; }
+  _calibrateV10(notify);
+};
+window.__calibrate = calibrate;
+
+/* ---------- start / end / home wrappers ---------- */
+const _startV10 = startGame;
+startGame = function(opts){
+  opts = Object.assign({},opts||{});
+  const mode = opts.mode || G.mode;
+  if(!opts.schedule && opts.seed===undefined && mode!=="daily"){
+    opts.seed = ((Date.now()*2654435761) ^ (Math.random()*4294967296))>>>0;
+  }
+  V10.seed = opts.seed;
+  _startV10(opts);
+  /* disable fixed-time breathing/supply; random ones from schedule gaps */
+  G.supplyFlags = G.supplyFlags||{};
+  G.supplyFlags[30]=1; G.supplyFlags[57]=1;
+  const meta = deriveMeta(G.schedule||[]);
+  V10.breaths=meta.breaths; V10.supplies=meta.supplies; V10.bossAt=meta.bossAt;
+  /* short stage pill */
+  const pill=$("stagePill");
+  if(pill) pill.textContent =
+    G.mode==="arcade" ? "ARCADE" :
+    G.mode==="coop" ? "CO-OP "+G.stage :
+    G.mode==="daily" ? "DAILY" :
+    G.mode==="rescue" ? "RESCUE" : "STAGE "+G.stage;
+  /* sensor base for landscape aim */
+  if(V10.rawAz!==null){ V10.baseAz=V10.rawAz; V10.baseEl=V10.rawEl; }
+  else V10.baseAz=null;
+  tryLockLandscape();
+  gateCheck();
+  if(isIOS && !isStandalone()) showFsHint(false);
+  if(!localStorage.getItem("kaijuLandscapeTip")){
+    localStorage.setItem("kaijuLandscapeTip","1");
+    setTimeout(()=>{ if(G.state==="playing")
+      showToast("橫式雙手拿・手機往上抬換彈",3000); },600);
+  }
+};
+window.__start = startGame;
+
+const _endV10 = endGame;
+endGame = function(clear){
+  _endV10(clear);
+  V10.autoPaused=false;
+  rotatePrompt.classList.remove("on");
+  if(screen.orientation && screen.orientation.unlock){
+    try{ screen.orientation.unlock(); }catch(e){}
+  }
+  gateCheck();
+};
+window.__endGame = endGame;
+
+const _goHomeV10 = window.__goHome;
+window.__goHome = function(){
+  V10.autoPaused=false;
+  rotatePrompt.classList.remove("on");
+  fsHint.classList.remove("on"); fsHintPaused=false;
+  if(sensorHandler10){
+    window.removeEventListener("deviceorientation",sensorHandler10);
+    sensorHandler10=null; G.sensor=false;
+  }
+  if(screen.orientation && screen.orientation.unlock){
+    try{ screen.orientation.unlock(); }catch(e){}
+  }
+  if(document.fullscreenElement && document.exitFullscreen){
+    document.exitFullscreen().catch(()=>{});
+  }
+  _goHomeV10();
+  gateCheck();
+};
+
+/* version labels v9 -> v10 */
+document.querySelectorAll(".ver").forEach(e=>e.textContent="v10");
+const homeHi=$("homeHi");
+if(homeHi) homeHi.innerHTML=homeHi.innerHTML.replace("v9","v10");
+gateCheck();
+})();
+
+</script>
+<!--/v10-js-->
 </body>
 </html>
