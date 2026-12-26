@@ -2,10 +2,22 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const indexHtml = () => fs.readFileSync(path.join(__dirname, 'index.html'));
+const MIME = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.png':'image/png','.css':'text/css'};
 const server = http.createServer((req, res) => {
-  if (req.url === '/health') { res.writeHead(200, {'Content-Type':'application/json'}); return res.end(JSON.stringify({ok:true, rooms:rooms.size})); }
-  res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
-  res.end(indexHtml());
+  const pn = decodeURIComponent(req.url.split('?')[0]);
+  if (pn === '/health') { res.writeHead(200, {'Content-Type':'application/json','Access-Control-Allow-Origin':'*'}); return res.end(JSON.stringify({ok:true, rooms:rooms.size})); }
+  if (pn === '/' || pn === '/index.html') {
+    res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
+    return res.end(indexHtml());
+  }
+  const file = path.normalize(path.join(__dirname, pn));
+  if (!file.startsWith(__dirname) || !MIME[path.extname(file)]) { res.writeHead(404); return res.end('not found'); }
+  fs.readFile(file, (e, d) => {
+    if (e) { res.writeHead(404); return res.end('not found'); }
+    res.writeHead(200, {'Content-Type':MIME[path.extname(file)],
+      'Cache-Control': pn.endsWith('.webp') ? 'public, max-age=86400' : 'no-cache'});
+    res.end(d);
+  });
 });
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function buildSchedule(stage,seed,players){
@@ -90,6 +102,17 @@ function handle(ws,msg){
       room.playing=false;clearTimeout(room.failTimer);
       setTimeout(()=>broadcast(room,{t:'stageClear',players:pubPlayers(room),teamScore:room.teamScore}),500);
     }
+  }else if(msg.t==='leave'){
+    const room=rooms.get(ws._room||String(msg.code||'').toUpperCase()); if(!room) return;
+    const pid=ws._playerId||msg.playerId;
+    const leaving=room.players.get(pid);
+    room.players.delete(pid);
+    const wasHost=pid===room.hostId;
+    ws._room=null; ws._playerId=null;
+    if(room.players.size===0){ rooms.delete(room.code); return; }
+    if(wasHost) room.hostId=[...room.players.keys()][0];
+    broadcast(room,{t:'players',players:pubPlayers(room),
+      left:leaving?leaving.name:null});
   }else if(msg.t==='bomb'||msg.t==='barrel'){
     const room=rooms.get(ws._room); if(!room) return;
     for(const p of room.players.values()) if(p.id!==ws._playerId) send(p.ws,msg);
