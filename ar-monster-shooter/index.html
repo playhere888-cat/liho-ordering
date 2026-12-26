@@ -820,6 +820,85 @@ body.lowfx #neonSign,body.lowfx #crtTile:before{animation:none}
 #grain{opacity:.1;animation-duration:.9s}
 
 </style>
+<!--v8-css-->
+<style>
+/* ===== v8: stage themes, new monsters, daily, skins/outfits ===== */
+#themeFx{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;opacity:.78}
+#themeFx svg{position:absolute;inset:0;width:100%;height:100%}
+body[data-theme="mansion"] #fog1,body[data-theme="mansion"] #fog2{
+  background:radial-gradient(ellipse at 30% 60%,#ff2ea655,transparent 62%),radial-gradient(ellipse at 72% 40%,#a855f744,transparent 60%)}
+body[data-theme="street"] #fog1,body[data-theme="street"] #fog2{
+  background:radial-gradient(ellipse at 30% 60%,#22d3ee55,transparent 62%),radial-gradient(ellipse at 72% 40%,#3b82f644,transparent 60%)}
+body[data-theme="graveyard"] #fog1,body[data-theme="graveyard"] #fog2{
+  background:radial-gradient(ellipse at 30% 60%,#a3e63555,transparent 62%),radial-gradient(ellipse at 72% 40%,#65a30d44,transparent 60%)}
+body[data-theme="street"] #toxicFog{background:radial-gradient(ellipse at 50% 108%,#22d3ee59,transparent 58%),
+  radial-gradient(ellipse at 92% 4%,#3b82f64d,transparent 46%),radial-gradient(ellipse at 4% 26%,#ff2ea640,transparent 52%)}
+body[data-theme="graveyard"] #toxicFog{background:radial-gradient(ellipse at 50% 108%,#a3e63566,transparent 58%),
+  radial-gradient(ellipse at 92% 4%,#36531459,transparent 46%),radial-gradient(ellipse at 4% 26%,#bef26440,transparent 52%)}
+body[data-theme="street"] #stagePill{border-color:#22d3ee;color:#a5f3fc}
+body[data-theme="graveyard"] #stagePill{border-color:#a3e635;color:#d9f99d}
+#stageSubtitle{position:fixed;left:0;right:0;top:calc(var(--sat) + 22dvh);z-index:46;pointer-events:none;
+  text-align:center;opacity:0;transform:scale(1.12);transition:opacity .35s,transform .35s}
+#stageSubtitle.on{opacity:1;transform:scale(1)}
+#stageSubtitle .st{font-size:21px;font-weight:900;letter-spacing:6px;color:#fde047;text-shadow:3px 3px 0 #000}
+#stageSubtitle .nm{font-size:52px;font-weight:900;letter-spacing:4px;color:#fff;line-height:1.15;
+  -webkit-text-stroke:2px #000;text-shadow:5px 5px 0 #ff2ea6,-3px -3px 0 #22d3ee,8px 10px 0 #000}
+body[data-theme="street"] #stageSubtitle .nm{text-shadow:5px 5px 0 #0891b2,-3px -3px 0 #ff2ea6,8px 10px 0 #000}
+body[data-theme="graveyard"] #stageSubtitle .nm{text-shadow:5px 5px 0 #4d7c0f,-3px -3px 0 #a3e635,8px 10px 0 #000}
+#stageSubtitle .ds{font-size:15px;max-width:78dvw;margin-left:auto;margin-right:auto;background:#000a;border-radius:99px;padding:3px 12px;width:fit-content;font-weight:900;color:#ecfccb;text-shadow:2px 2px 0 #000;margin-top:4px}
+/* new monster tags + bomber warning flash */
+.monster .tag.bomber{background:#7c2d12;border-color:#fb923c;color:#ffedd5}
+.monster .tag.shield{background:#0c2a3a;border-color:#22d3ee;color:#cffafe}
+.monster .tag.summoner{background:#1a2e05;border-color:#a3e635;color:#ecfccb}
+.monster .tag.minion{background:#000000b8;border-color:#d6d3d1;color:#e7e5e4;font-size:13px}
+.monster.bomberWarn .zimg{animation:bomberFlash .32s steps(2) infinite}
+.monster.bomberWarn .tag{background:#dc2626;border-color:#fff;color:#fff}
+@keyframes bomberFlash{0%{filter:saturate(2.2) contrast(1.3) brightness(1.65) drop-shadow(0 0 26px #f97316)}
+  100%{filter:saturate(1.5) contrast(1.16) brightness(1.05) drop-shadow(0 10px 14px #000c)}}
+.spark{position:absolute;z-index:25;width:5px;height:16px;border-radius:3px;pointer-events:none;
+  background:linear-gradient(180deg,#fff,#fde68a,#f59e0b);animation:sparkFly .38s ease-out forwards}
+@keyframes sparkFly{from{transform:translate(-50%,-50%) rotate(var(--rot)) translateY(0);opacity:1}
+  to{transform:translate(-50%,-50%) rotate(var(--rot)) translateY(-64px);opacity:0}}
+/* daily */
+#dailyResult{display:none;width:min(360px,92dvw);margin:10px auto 0;padding:12px 14px;text-align:center;
+  background:#170338e8;border:4px solid #000;outline:2px solid #fde047;color:#fef9c3;font-weight:900}
+#dailyResult.on{display:block}
+#dailyResult .big{font-size:24px;color:#fde047}
+#dailyShareBtn{margin-top:9px;padding:11px 18px;border:3px solid #000;border-radius:11px;cursor:pointer;
+  background:linear-gradient(180deg,#facc15,#d97706);color:#111;font-weight:900;font-size:16px;box-shadow:0 5px 0 #000}
+#homeDaily small{display:block;font-size:12px;opacity:.9;margin-top:2px}
+/* monster guide in practice panel */
+#monsterGuide{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.guideRow{display:flex;gap:10px;align-items:center;background:#00000088;border:2px solid #365314;
+  border-radius:12px;padding:8px 10px;color:#ecfccb;text-align:left}
+.guideRow img{height:74px;width:52px;object-fit:contain;flex:none;filter:drop-shadow(2px 4px 4px #000)}
+.guideRow .gt{font-weight:900;font-size:16px}
+.guideRow .gd{font-size:12.5px;font-weight:700;line-height:1.45;color:#d9f99d}
+.guideRow button{flex:none;padding:9px 10px;border:3px solid #000;border-radius:9px;cursor:pointer;
+  background:linear-gradient(180deg,#84cc16,#4d7c0f);color:#fff;font-weight:900;font-size:13px;box-shadow:0 4px 0 #000}
+/* skins / outfits in armory */
+#skinBox{margin-top:12px;border-top:2px dashed #facc1588;padding-top:10px}
+#skinBox h4{margin:8px 0 6px;font-size:15px;color:#fde047;letter-spacing:2px}
+.skinRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.skinBtn{padding:8px 9px;border:3px solid #000;border-radius:9px;cursor:pointer;font-weight:900;font-size:13px;
+  background:#1c2b0d;color:#ecfccb;box-shadow:0 4px 0 #000}
+.skinBtn.sel{background:linear-gradient(180deg,#facc15,#d97706);color:#111;outline:2px solid #fff}
+.skinBtn:disabled{opacity:.45;cursor:not-allowed}
+.skinBtn .sw{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #000;
+  vertical-align:-2px;margin-right:5px}
+#outfitAcc{position:absolute;left:50%;top:11%;width:46%;transform:translateX(-50%);z-index:2;pointer-events:none;
+  filter:drop-shadow(2px 4px 4px #000a)}
+body.lowfx #themeFx{opacity:.35}
+@media (orientation:landscape) and (max-height:560px){
+  #stageSubtitle{top:calc(var(--sat) + 12dvh)} #stageSubtitle .nm{font-size:34px}
+}
+
+#result{overflow-y:auto}
+#result.dailyMode{justify-content:flex-start;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + 18px)}
+#result.dailyMode .champ img{height:118px!important}
+#result.dailyMode #rank{font-size:15px}
+</style>
+<!--/v8-css-->
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
@@ -1613,9 +1692,9 @@ function buildSchedule(stage,seed,players){
   while(t<63){
     if((t>28&&t<33)||(t>56&&t<60)){t+=.7;continue;}
     const r=rnd();
-    const type=r<.08?"gold":r<.20?"bomb":"normal";
-    const kind=["jumper","flyer","peeker"][Math.floor(rnd()*3)];
-    sch.push({id:++id,at:+t.toFixed(2),type,kind,azOff:sectors[i%sectors.length]+Math.round(rnd()*16-8),el:Math.round(rnd()*30-6),hp:kind==="peeker"?2:1,life:type==="gold"?5200:15000});
+    const type=r<.06?"gold":r<.14?"bomb":r<.20?"bomber":r<.26?"shield":(r<.30&&t>14)?"summoner":"normal";
+    const kind=type==="normal"||type==="gold"||type==="bomb"?["jumper","flyer","peeker"][Math.floor(rnd()*3)]:type;
+    sch.push({id:++id,at:+t.toFixed(2),type,kind,azOff:sectors[i%sectors.length]+Math.round(rnd()*16-8),el:Math.round(rnd()*30-6),hp:type==="shield"?3:type==="summoner"?4:type==="bomber"||kind==="peeker"?2:1,life:type==="gold"?5200:type==="bomber"?9000:type==="shield"?16000:type==="summoner"?18000:15000});
     i++;t+=gap0*(1-t/160)+rnd()*.55;
   }
   const bossHp=Math.round((16+stage*4)*(players>1?1+(players-1)*.7:1));
@@ -1623,6 +1702,15 @@ function buildSchedule(stage,seed,players){
   sch.push({id:++id,at:72,type:"normal",kind:"flyer",azOff:-35,el:14,hp:1,life:14000});
   sch.push({id:++id,at:77,type:"normal",kind:"jumper",azOff:35,el:0,hp:1,life:13000});
   sch.push({id:++id,at:82,type:"gold",kind:"gold",azOff:0,el:8,hp:1,life:5200});
+  /* v8: guarantee each new monster appears at least once */
+  for(const [at,type,hp,life,azOff] of [[9,"bomber",2,9000,-18],[14,"summoner",4,18000,16],[20,"shield",3,16000,-10]]){
+    if(!sch.some(m=>m.type===type&&m.at<=at+2)){
+      const slot=sch.find(m=>m.at>=at&&(m.type==="normal"||m.type==="bomb"));
+      if(slot)Object.assign(slot,{type,kind:type,hp,life,azOff});
+      else sch.push({id:++id,at,type,kind:type,azOff,el:4,hp,life});
+    }
+  }
+  sch.sort((a,b)=>a.at-b.at); sch.forEach((m,i)=>m.id=1001+i);
   return{schedule:sch,bossHp};
 }
 function panBeep(pan,freq,dur){
@@ -1708,7 +1796,7 @@ function endGame(clear){
   const showNext=isClear&&(G.mode==="campaign"||(G.mode==="coop"&&NET.isHost));
   $("nextBtn").classList.toggle("hidden",!showNext);
   $("againBtn").innerHTML=(isClear?"REPLAY":"CONTINUE")+'<span class="cn">'+(G.mode==="coop"?(NET.isHost?"房主重打本關":"等房主開始"):"再來一局")+"</span>";
-  let cn=9;$("continueNum").textContent=cn;clearInterval(G.continueTimer);
+  let cn=9;clearInterval(G.continueTimer);
   $("continueBox").innerHTML='CONTINUE? <span id="continueNum">9</span>';
   G.continueTimer=setInterval(()=>{cn--;const el=$("continueNum");if(!el){clearInterval(G.continueTimer);return;}
     if(cn<0){clearInterval(G.continueTimer);$("continueBox").textContent=isClear?"STAGE CLEAR":"YOU DIED";return;}
@@ -3018,5 +3106,532 @@ window.__setView=setView;
 })();
 
 </script>
+<!--v8-js-->
+<script>
+/* ===== v8: stage themes / new monsters / daily challenge / skins+outfits ===== */
+(function(){
+"use strict";
+ZOMBIEIMG.bomber="assets/zombie-bomber.webp";
+ZOMBIEIMG.shield="assets/zombie-shield.webp";
+ZOMBIEIMG.summoner="assets/zombie-summoner.webp";
+const V8=window.__v8={version:"v8",lastShieldBlock:null,lastBomberWarn:null,
+  lastDetonate:null,lastSummon:null,lastDaily:null};
+const NEW_TYPES=["bomber","shield","summoner"];
+const NEW_INFO={
+  bomber:{name:"自爆殭屍",hp:2,life:9000,bonus:150,tag:"💥 自爆殭屍・快打掉",
+    desc:"肚子發光閃爍＋嗶嗶加速＝快爆了！靠近引爆扣 1 命，趁早打掉 +450 分。"},
+  shield:{name:"護盾殭屍",hp:3,life:16000,bonus:300,tag:"🛡 護盾殭屍・打頭！",
+    desc:"身體被金屬盾擋住，打身體只會冒火花；要打頭（準心上移瞄準頭部）才打得動，+600 分。"},
+  summoner:{name:"召喚殭屍",hp:4,life:18000,bonus:500,tag:"🔮 召喚殭屍・先打牠",
+    desc:"每 4 秒召喚一隻小殭屍（最多 3 隻），優先集火牠本體，+800 分。"}};
+V8.newInfo=NEW_INFO;
+
+/* ---------- 1) stage themes: every 3 stages ---------- */
+const THEMES=[
+ {id:"mansion",name:"霓虹洋館",desc:"海報牆後的那棟洋館…",
+  cam:"sepia(.55) hue-rotate(-18deg) saturate(1.28) contrast(1.16) brightness(.78)",
+  svg:'<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">'
+   +'<rect width="390" height="844" fill="#2e1065" opacity=".42"/>'
+   +'<g fill="#120826" opacity=".88"><path d="M0 844 V560 L60 500 V844 Z"/><path d="M390 844 V560 L330 500 V844 Z"/>'
+   +'<path d="M60 844 L150 640 H240 L330 844 Z" opacity=".55"/></g>'
+   +'<g fill="#fde68a" opacity=".8"><path d="M18 600 q14-26 28 0 v44 h-28 Z"/><path d="M344 600 q14-26 28 0 v44 h-28 Z"/></g>'
+   +'<g stroke="#f0abfc" stroke-width="3" fill="none" opacity=".85"><path d="M195 60 v54"/><circle cx="195" cy="128" r="17"/>'
+   +'<path d="M160 108 q35 26 70 0"/></g>'
+   +'<g fill="#fff7ed"><circle cx="160" cy="104" r="4"/><circle cx="195" cy="116" r="4"/><circle cx="230" cy="104" r="4"/></g></svg>'},
+ {id:"street",name:"霓虹街道",desc:"招牌還亮著，牠們還沒走",
+  cam:"hue-rotate(16deg) saturate(1.5) contrast(1.16) brightness(.82)",
+  svg:'<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">'
+   +'<rect width="390" height="844" fill="#082f49" opacity=".44"/>'
+   +'<g fill="#020617" opacity=".9"><path d="M0 844 V470 h64 v374 Z"/><path d="M326 844 V430 h64 v414 Z"/>'
+   +'<path d="M0 844 L130 700 H260 L390 844 Z" opacity=".6"/></g>'
+   +'<g font-family="Arial Black,sans-serif" font-weight="900">'
+   +'<rect x="8" y="492" width="52" height="86" fill="none" stroke="#ff2ea6" stroke-width="4"/>'
+   +'<text x="34" y="528" fill="#fda4af" font-size="17" text-anchor="middle">OPEN</text>'
+   +'<text x="34" y="556" fill="#22d3ee" font-size="13" text-anchor="middle">24H</text>'
+   +'<rect x="332" y="452" width="52" height="110" fill="none" stroke="#22d3ee" stroke-width="4"/>'
+   +'<text x="358" y="492" fill="#a5f3fc" font-size="15" text-anchor="middle">GARAGE</text>'
+   +'<text x="358" y="522" fill="#fde047" font-size="13" text-anchor="middle">HUNT</text></g>'
+   +'<g stroke="#e2e8f0" stroke-width="5"><path d="M92 844 V620 M92 620 h26"/><path d="M298 844 V600 M298 600 h-26"/></g>'
+   +'<circle cx="122" cy="624" r="9" fill="#fef9c3"/><circle cx="268" cy="604" r="9" fill="#fef9c3"/></svg>'},
+ {id:"graveyard",name:"毒霧墓園",desc:"霧裡有東西在爬…",
+  cam:"sepia(.25) hue-rotate(38deg) saturate(1.12) contrast(1.14) brightness(.72)",
+  svg:'<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">'
+   +'<rect width="390" height="844" fill="#14240a" opacity=".46"/>'
+   +'<circle cx="322" cy="104" r="38" fill="#d9f99d" opacity=".75"/><circle cx="308" cy="94" r="34" fill="#14240a" opacity=".55"/>'
+   +'<g fill="#0a1403" opacity=".92"><path d="M0 844 V700 Q120 656 210 692 T390 686 V844 Z"/>'
+   +'<path d="M36 844 V560 l10-70 8 66 26-44-14 58 30-30-34 74 v230 Z"/></g>'
+   +'<g fill="#1c2b0d" stroke="#a3e635" stroke-width="2" opacity=".95">'
+   +'<path d="M52 770 q0-44 24-44 q24 0 24 44 v34 h-48 Z"/><path d="M292 784 q0-38 21-38 q21 0 21 38 v28 h-42 Z"/>'
+   +'<path d="M160 800 q0-30 17-30 q17 0 17 30 v22 h-34 Z"/></g>'
+   +'<g stroke="#0a1403" stroke-width="6"><path d="M0 742 H390"/>'
+   +'<path d="M22 716 v52 M66 716 v52 M110 716 v52 M280 716 v52 M324 716 v52 M368 716 v52"/></g></svg>'}];
+V8.themes=THEMES;
+function themeForStage(stage){return THEMES[Math.floor((Math.max(1,stage)-1)/3)%THEMES.length];}
+V8.themeForStage=themeForStage;
+const themeFx=document.createElement("div");themeFx.id="themeFx";
+document.body.appendChild(themeFx);
+const subtitle=document.createElement("div");subtitle.id="stageSubtitle";
+subtitle.innerHTML='<div class="st"></div><div class="nm"></div><div class="ds"></div>';
+document.body.appendChild(subtitle);
+let subtitleTimer=null;
+function applyTheme(stage,showSub){
+  const th=themeForStage(stage);V8.theme=th;G.theme=th.id;
+  document.body.dataset.theme=th.id;
+  themeFx.innerHTML=th.svg;
+  const cam=$("cam");if(cam)cam.style.filter=th.cam;
+  const fb=$("fallbackBg");if(fb)fb.style.filter=th.cam;
+  if(showSub){
+    subtitle.querySelector(".st").textContent=
+      (G.mode==="daily"?"DAILY CHALLENGE":"STAGE "+stage);
+    subtitle.querySelector(".nm").textContent=th.name;
+    subtitle.querySelector(".ds").textContent=th.desc;
+    subtitle.classList.add("on");
+    clearTimeout(subtitleTimer);
+    subtitleTimer=setTimeout(()=>subtitle.classList.remove("on"),2600);
+  }
+  return th;
+}
+V8.applyTheme=applyTheme;
+const _horrorTickV8=horrorTick;
+horrorTick=function(){_horrorTickV8();
+  const th=V8.theme||themeForStage(G.stage||1);
+  const cam=$("cam");if(cam&&G.state==="playing")cam.style.filter=th.cam;};
+
+/* ---------- 3) daily challenge: date seed, same for everyone ---------- */
+function dateStr(d){d=d||new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dailySeedFor(ds){
+  const n=+ds.replace(/-/g,"");
+  return ((Math.imul(n,2654435761)>>>0)%900000)+1000;}
+function dailyStageFor(ds){return 1+(dailySeedFor(ds)%9);}
+function dailyBest(ds){return +(localStorage.getItem("kaijuDailyBest:"+ds)||0);}
+V8.dateStr=dateStr;V8.dailySeedFor=dailySeedFor;V8.dailyStageFor=dailyStageFor;
+V8.dailySchedule=function(ds){
+  return buildSchedule(dailyStageFor(ds),dailySeedFor(ds),1).schedule;};
+function dailyShareText(){
+  const d=V8.lastDaily||{date:dateStr(),score:G.score,kills:G.kills,clear:false};
+  return "GARAGE HUNT 每日挑戰 "+d.date+"："+d.score.toLocaleString()+" 分・擊殺 "
+    +d.kills+"・"+(d.clear?"過關":"挑戰")+"！同一天大家同局出怪，來比一比："
+    +location.origin+location.pathname;}
+V8.dailyShareText=dailyShareText;
+/* result box */
+const dailyBox=document.createElement("div");dailyBox.id="dailyResult";
+dailyBox.innerHTML='<div class="big">📅 每日挑戰</div><div id="dailyLine"></div>'
+  +'<button id="dailyShareBtn">📋 複製分享文字</button>';
+const contBox=$("continueBox");if(contBox)contBox.before(dailyBox);
+$("dailyShareBtn").onclick=async()=>{
+  const text=dailyShareText();
+  try{await navigator.clipboard.writeText(text);showToast("每日成績已複製，傳給好友比一比！");}
+  catch(e){showToast(text,4200);}
+  if(navigator.share){try{await navigator.share({title:"GARAGE HUNT 每日挑戰",text});}catch(e){}}
+};
+/* entry inside 新遊戲 panel (home stays 4 entries) */
+function refreshDailyBtn(){
+  const b=$("homeDaily");if(!b)return;
+  const ds=dateStr(),best=dailyBest(ds);
+  b.innerHTML="📅 每日挑戰・"+ds.slice(5).replace("-","/")
+    +"<small>全員同局出怪・今日最佳 "+(best?best.toLocaleString()+" 分":"尚未挑戰")+"</small>";
+}
+const panelNew=$("panelNew");
+if(panelNew){
+  const db=document.createElement("button");
+  db.className="big alt";db.id="homeDaily";
+  panelNew.appendChild(db);refreshDailyBtn();
+  db.onclick=async()=>{
+    G.mode="daily";document.body.dataset.mode="daily";
+    if(window.__v7&&window.__v7.ensureAudio)window.__v7.ensureAudio();
+    await enableSensor();await enableCamera();G.baseHeading=null;
+    startGame({mode:"daily"});
+  };
+}
+
+/* ---------- 4) weapon skins + character outfits (rank unlock, armory) ---------- */
+const SKINS=[
+ {id:"stock",name:"原廠黑",need:0,sw:"#1f2937",filter:"",glow:""},
+ {id:"neon",name:"霓虹粉藍",need:8000,sw:"#ff2ea6",
+  filter:"hue-rotate(-32deg) saturate(1.9) contrast(1.12)",glow:"#ff2ea6"},
+ {id:"toxic",name:"毒霧綠",need:25000,sw:"#a3e635",
+  filter:"hue-rotate(52deg) saturate(1.8) contrast(1.1)",glow:"#a3e635"},
+ {id:"crimson",name:"血紅獵手",need:60000,sw:"#dc2626",
+  filter:"hue-rotate(-58deg) saturate(2.1) contrast(1.18) brightness(.94)",glow:"#ef4444"},
+ {id:"gold",name:"黃金冠軍",need:120000,sw:"#facc15",
+  filter:"sepia(.85) saturate(2.6) hue-rotate(-8deg) contrast(1.12) brightness(1.08)",glow:"#facc15"}];
+const OUTFITS=[
+ {id:"stock",name:"原廠獵裝",need:0,sw:"#374151",filter:"",glove:"#1f2937",acc:""},
+ {id:"garage",name:"車庫技師",need:8000,sw:"#2563eb",
+  filter:"hue-rotate(24deg) saturate(1.35) contrast(1.08)",glove:"#1d4ed8",
+  acc:'<svg viewBox="0 0 120 60"><path d="M18 46 Q22 12 60 10 Q98 12 102 46 L118 52 Q120 60 108 60 H14 Q2 60 4 52 Z" fill="#1d4ed8" stroke="#000" stroke-width="5"/><rect x="44" y="24" width="32" height="14" rx="4" fill="#fde047" stroke="#000" stroke-width="3"/></svg>'},
+ {id:"neon",name:"霓虹外套",need:25000,sw:"#ff2ea6",
+  filter:"hue-rotate(-36deg) saturate(1.85) contrast(1.12)",glove:"#be185d",
+  acc:'<svg viewBox="0 0 120 60"><path d="M14 8 Q60 34 106 8 L100 34 Q60 54 20 34 Z" fill="#ff2ea6" stroke="#000" stroke-width="5"/><circle cx="60" cy="34" r="8" fill="#22d3ee" stroke="#000" stroke-width="3"/></svg>'},
+ {id:"toxic",name:"毒霧斗篷",need:60000,sw:"#65a30d",
+  filter:"hue-rotate(48deg) saturate(1.7) contrast(1.1) brightness(.96)",glove:"#365314",
+  acc:'<svg viewBox="0 0 120 60"><path d="M20 56 Q14 8 60 4 Q106 8 100 56 Q82 40 60 52 Q38 40 20 56 Z" fill="#365314" stroke="#a3e635" stroke-width="4"/></svg>'},
+ {id:"champion",name:"冠軍金裝",need:120000,sw:"#f59e0b",
+  filter:"sepia(.8) saturate(2.4) hue-rotate(-6deg) contrast(1.12) brightness(1.06)",glove:"#92400e",
+  acc:'<svg viewBox="0 0 120 60"><path d="M14 52 L22 14 L44 36 L60 8 L76 36 L98 14 L106 52 Z" fill="#f59e0b" stroke="#92400e" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="42" r="7" fill="#ef4444"/><circle cx="34" cy="44" r="5" fill="#38bdf8"/><circle cx="86" cy="44" r="5" fill="#4ade80"/></svg>'}];
+V8.skins=SKINS;V8.outfits=OUTFITS;
+function rankNeedName(need){
+  let n=RANKS[0][1];for(const[x,name]of RANKS)if(need>=x)n=name;return n;}
+function unlocked(item){return totalScore()>=item.need;}
+function curSkin(){
+  const id=localStorage.getItem("kaijuSkin")||"stock";
+  const s=SKINS.find(x=>x.id===id)||SKINS[0];
+  return unlocked(s)?s:SKINS[0];}
+function curOutfit(){
+  const id=localStorage.getItem("kaijuOutfit")||"stock";
+  const o=OUTFITS.find(x=>x.id===id)||OUTFITS[0];
+  return unlocked(o)?o:OUTFITS[0];}
+V8.curSkin=curSkin;V8.curOutfit=curOutfit;
+function applySkinOutfit(){
+  const skin=curSkin(),outfit=curOutfit();
+  V8.skin=skin.id;V8.outfit=outfit.id;
+  const gi=$("gunImg");
+  if(gi)gi.style.filter=(skin.filter?skin.filter+" ":"")
+    +(skin.glow?"drop-shadow(0 0 18px "+skin.glow+")":"");
+  const hi=$("hunterImg");
+  if(hi)hi.style.filter=outfit.filter;
+  const hunter=$("hunter");
+  if(hunter){
+    hunter.style.filter="drop-shadow(0 16px 18px #000c)"
+      +(skin.glow?" drop-shadow(0 0 16px "+skin.glow+")":"");
+    let acc=$("outfitAcc");
+    if(!acc){acc=document.createElement("div");acc.id="outfitAcc";hunter.appendChild(acc);}
+    acc.innerHTML=outfit.acc;acc.dataset.outfit=outfit.id;
+  }
+  const glove=$("glove");
+  if(glove)glove.querySelectorAll("path").forEach((p,i)=>{
+    if(i<2)p.setAttribute("fill",outfit.glove);});
+  document.body.dataset.skin=skin.id;
+  document.body.dataset.outfit=outfit.id;
+  return{skin:skin.id,outfit:outfit.id};
+}
+V8.applySkinOutfit=applySkinOutfit;
+function renderSkinBox(){
+  const box=$("skinBox");if(!box)return;
+  const row=(items,kind,cur)=>items.map(it=>{
+    const un=unlocked(it);
+    return '<button class="skinBtn'+(cur===it.id?" sel":"")+'" data-'+kind+'="'+it.id+'"'
+      +(un?"":" disabled title=\"軍階「"+rankNeedName(it.need)+"」解鎖\"")+'>'
+      +'<span class="sw" style="background:'+it.sw+'"></span>'+it.name
+      +(un?"":" 🔒"+rankNeedName(it.need))+"</button>";}).join("");
+  box.innerHTML="<h4>🎨 武器皮膚（軍階解鎖）</h4><div class=\"skinRow\">"
+    +row(SKINS,"skin",curSkin().id)+"</div>"
+    +"<h4>🧥 角色造型（軍階解鎖）</h4><div class=\"skinRow\">"
+    +row(OUTFITS,"outfit",curOutfit().id)+"</div>";
+  box.querySelectorAll("button[data-skin]").forEach(b=>b.onclick=()=>{
+    localStorage.setItem("kaijuSkin",b.dataset.skin);
+    applySkinOutfit();renderSkinBox();beep(1180,.12,"triangle",.15);
+    showToast("武器皮膚："+curSkin().name);});
+  box.querySelectorAll("button[data-outfit]").forEach(b=>b.onclick=()=>{
+    localStorage.setItem("kaijuOutfit",b.dataset.outfit);
+    applySkinOutfit();renderSkinBox();beep(1180,.12,"triangle",.15);
+    showToast("角色造型："+curOutfit().name);});
+}
+V8.renderSkinBox=renderSkinBox;
+const armoryEl=$("armory");
+if(armoryEl){
+  const sb=document.createElement("div");sb.id="skinBox";
+  armoryEl.appendChild(sb);renderSkinBox();
+}
+const _refreshArmoryV8=refreshArmory;
+refreshArmory=function(){_refreshArmoryV8();renderSkinBox();};
+window.__refreshArmory=refreshArmory;
+const _setWeaponV8=setWeapon;
+setWeapon=function(w){_setWeaponV8(w);applySkinOutfit();};
+window.__setWeapon=setWeapon;
+
+/* ---------- practice guide: three new monsters ---------- */
+const panelPractice=$("panelPractice");
+if(panelPractice){
+  const guide=document.createElement("div");guide.id="monsterGuide";
+  guide.innerHTML=NEW_TYPES.map(t=>{
+    const info=NEW_INFO[t];
+    return '<div class="guideRow"><img data-guide-img="'+t+'" alt="">'
+      +'<div><div class="gt">'+info.name+'</div><div class="gd">'+info.desc+'</div></div>'
+      +'<button data-try="'+t+'">試打</button></div>';}).join("");
+  panelPractice.appendChild(guide);
+  const setGuideImgs=()=>{
+    guide.querySelectorAll("img[data-guide-img]").forEach(im=>{
+      im.src=(window.__ASSETS||{})["zombie-"+im.dataset.guideImg+".webp"]||ZOMBIEIMG[im.dataset.guideImg];});};
+  setGuideImgs();
+  window.addEventListener("kaiju-assets",setGuideImgs);
+  guide.querySelectorAll("button[data-try]").forEach(b=>b.onclick=async()=>{
+    const type=b.dataset.try;
+    G.mode="arcade";document.body.dataset.mode="arcade";
+    if(window.__v7&&window.__v7.ensureAudio)window.__v7.ensureAudio();
+    await enableSensor();await enableCamera();G.baseHeading=null;
+    startGame();G.tut=true;G.freePractice=true;G.time=999;
+    setTimeout(()=>{
+      if(G.state!=="playing")return;
+      window.__clearMonsters();
+      const m=spawn(type,{azOff:0,el:0});m.drift=0;render();
+      showToast(NEW_INFO[type].name+"："+NEW_INFO[type].desc,3600);
+    },650);
+  });
+}
+
+/* ---------- spawn: new monster setup ---------- */
+const _spawnV8=spawn;
+spawn=function(type,opts){
+  opts=opts||{};
+  const m=_spawnV8(type,opts);
+  if(NEW_TYPES.includes(m.type)){
+    const info=NEW_INFO[m.type];
+    if(opts.hp===undefined)m.hp=info.hp;
+    if(opts.life===undefined)m.life=info.life;
+    m.node.dataset.type=m.type;
+    if(!m.node.querySelector(".tag")){
+      const tag=document.createElement("span");
+      tag.className="tag "+m.type;tag.textContent=info.tag;
+      m.node.appendChild(tag);}
+    const img=m.node.querySelector("img.zimg");
+    if(img&&window.__ASSETS&&window.__ASSETS["zombie-"+m.type+".webp"])
+      img.src=window.__ASSETS["zombie-"+m.type+".webp"];
+    if(m.type==="summoner")m.nextSummonAt=performance.now()+2500;
+  }
+  if(opts.minion){
+    m.minion=true;m.size=150;
+    const img=m.node.querySelector("img.zimg");
+    if(img)img.style.height=(m.size*1.55)+"px";
+    m.node.dataset.type="minion";
+    const tag=document.createElement("span");
+    tag.className="tag minion";tag.textContent="小殭屍";
+    m.node.appendChild(tag);
+  }
+  return m;
+};
+window.__spawnAt=(type,azOff,el)=>{
+  const m=spawn(type||"normal",{azOff:azOff||0,el:(el||0)+G.viewEl});
+  G.lockId=(nearestTarget()||{}).id||null;render();return m.id;};
+window.__spawnAtCenter=type=>window.__spawnAt(type,0,0);
+
+/* ---------- hit: shield body immunity + sparks, kill bonuses ---------- */
+function shieldSparks(m){
+  const p=project(m);
+  for(let i=0;i<12;i++){
+    const s=document.createElement("div");s.className="spark";
+    s.style.left=p.x+"vw";s.style.top=p.y+"vh";
+    s.style.setProperty("--rot",(i*30+Math.random()*16)+"deg");
+    document.body.appendChild(s);setTimeout(()=>s.remove(),400);}
+  burst(p.x,p.y,["#fde68a","#ffffff","#94a3b8","#f59e0b"]);
+  popup("🛡 護盾！打頭！","#a5f3fc");
+  beep(1950,.06,"square",.09);setTimeout(()=>beep(1450,.07,"square",.08),55);
+  const hm=$("hitmark");hm.style.opacity=1;setTimeout(()=>hm.style.opacity=0,110);
+  V8.lastShieldBlock={at:performance.now(),mid:m.id,sparks:12};
+}
+V8.shieldSparks=shieldSparks;
+const _hitV8=hitMonster;
+hitMonster=function(best,extra,fromNet){
+  if(!best||!G.monsters.includes(best))return;
+  const p=project(best);
+  const headshot=!extra&&p.dy>7&&best.type!=="bomb";
+  if(best.type==="shield"&&!headshot&&!extra){
+    shieldSparks(best);
+    if(G.mode==="coop"&&NET.ws&&NET.ws.readyState===1&&!fromNet)
+      netSend({t:"hit",mid:best.id,dmg:1});
+    updateHud();return;
+  }
+  const wasAlive=true,scoreBefore=G.score;
+  _hitV8(best,extra,fromNet);
+  const killed=wasAlive&&!G.monsters.includes(best);
+  if(killed&&NEW_TYPES.includes(best.type)&&G.mode!=="coop"){
+    G.score+=NEW_INFO[best.type].bonus;updateHud();
+    if(best.type==="bomber"){
+      V8.lastBomberKilled={at:performance.now(),mid:best.id};
+      burst(p.x,p.y,["#f97316","#facc15","#ef4444","#fff7ed"]);
+      beep(90,.4,"sawtooth",.22);}
+    if(best.type==="summoner")popup("召喚者倒下！","#bef264");
+  }
+  if(killed&&best.type==="boss"&&G.mode==="daily"&&!G.tut){
+    G.clearFlag=true;
+    setTimeout(()=>{if(G.state==="playing")endGame(true);},650);}
+};
+window.__hitMonster=hitMonster;
+const _applyNetHitV8=applyNetHit;
+applyNetHit=function(msg){
+  _applyNetHitV8(msg);
+  if(msg.blocked){
+    const m=G.monsters.find(x=>x.id===msg.mid);
+    if(m)shieldSparks(m);
+    else V8.lastShieldBlock={at:performance.now(),mid:msg.mid,sparks:0};
+  }
+};
+
+/* ---------- summon + bomber detonation + expiry damage ---------- */
+function summonMinion(summoner,netMonster){
+  const opts=netMonster
+    ?{id:netMonster.id,kind:"jumper",azOff:netMonster.azOff,el:netMonster.el,
+      hp:netMonster.hp,life:netMonster.life,minion:true}
+    :{kind:"jumper",azOff:clamp(wrap(summoner.az-G.viewAz)+(Math.random()*36-18),-55,55),
+      el:clamp(summoner.el+(Math.random()*16-8),-12,30),hp:1,life:9000,minion:true};
+  const m=spawn("normal",opts);
+  V8.lastSummon={at:performance.now(),mid:m.id,
+    minions:G.monsters.filter(x=>x.minion).length};
+  popup("🔮 召喚小殭屍！","#bef264");
+  beep(220,.3,"sawtooth",.12);setTimeout(()=>beep(330,.25,"sawtooth",.1),140);
+  render();return m;
+}
+V8.summonMinion=summonMinion;
+function damagePlayer(why){
+  G.life--;popup("DAMAGE","#ef4444");
+  $("bloodfx").style.opacity=1;
+  setTimeout(()=>$("bloodfx").style.opacity=G.life<=2?.55:0,650);
+  beep(58,.16,"sine",.3);setTimeout(()=>beep(52,.2,"sine",.3),190);
+  if(navigator.vibrate)navigator.vibrate([70,40,70]);
+  V8.lastDamage={at:performance.now(),why,life:G.life};
+  updateHud();
+  if(G.life<=0&&G.state==="playing")endGame(false);
+}
+function detonateBomber(m){
+  if(!G.monsters.includes(m))return;
+  const p=project(m);
+  burst(p.x,p.y,["#f97316","#facc15","#ef4444","#fff7ed"]);
+  popup("💥 自爆！-1 命","#fb923c");
+  beep(70,.6,"sawtooth",.3);
+  if(navigator.vibrate)navigator.vibrate([120,50,120]);
+  $("flash").style.background="#f97316";$("flash").style.opacity=.55;
+  setTimeout(()=>{$("flash").style.opacity=0;$("flash").style.background="#fff";},200);
+  V8.lastDetonate={at:performance.now(),mid:m.id};
+  removeMonster(m);
+  if(!G.tut)damagePlayer("bomber");
+}
+V8.detonateBomber=detonateBomber;
+/* coop server events: summon / detonate */
+const _netConnectV8=netConnect;
+netConnect=function(onOpen){
+  _netConnectV8(()=>{
+    const ws=NET.ws;
+    if(ws&&!ws._v8Listener){
+      ws._v8Listener=true;
+      ws.addEventListener("message",ev=>{
+        let msg;try{msg=JSON.parse(ev.data);}catch(e){return;}
+        if(msg.t==="summon"&&msg.monster&&G.state==="playing"
+           &&!G.monsters.some(m=>m.id===msg.monster.id))
+          summonMinion(null,msg.monster);
+        else if(msg.t==="detonate"){
+          const m=G.monsters.find(x=>x.id===msg.mid);
+          if(m)detonateBomber(m);}
+      });
+    }
+    if(onOpen)onOpen();
+  });
+};
+const _loopV8=loop;
+loop=function(t){
+  if(G.state==="playing"&&!G.paused){
+    for(const m of[...G.monsters]){
+      const age=t-m.born,ratio=age/m.life;
+      if(m.type==="bomber"&&!G.tut){
+        if(ratio>=1){
+          if(G.mode!=="coop"){detonateBomber(m);continue;}
+          /* coop: server broadcasts detonate; local fallback after grace */
+          if(ratio>1.25){detonateBomber(m);continue;}
+        }else if(ratio>.62){
+          m.node.classList.add("bomberWarn");
+          const tag=m.node.querySelector(".tag");
+          if(tag)tag.textContent="⚠ 要爆了！快打掉";
+          if(!m.nextBeep||t>=m.nextBeep){
+            const interval=Math.round(620-(ratio-.62)/.38*440);
+            m.nextBeep=t+Math.max(160,interval);
+            beep(1250,.05,"square",.1);
+            V8.lastBomberWarn={at:t,mid:m.id,ratio:+ratio.toFixed(2),interval};
+          }
+        }
+      }
+      if((m.type==="shield"||m.type==="summoner")&&!G.tut&&age>m.life){
+        removeMonster(m);damagePlayer(m.type);continue;
+      }
+      if(m.type==="summoner"&&G.mode!=="coop"&&t>=(m.nextSummonAt||Infinity)){
+        const minions=G.monsters.filter(x=>x.minion).length;
+        if(minions<3&&G.monsters.length<8){
+          summonMinion(m);m.nextSummonAt=t+4000;
+        }else m.nextSummonAt=t+1000;
+      }
+    }
+    if(G.freePractice&&G.monsters.length<5
+       &&(!V8.lastFreeNew||t-V8.lastFreeNew>11000)){
+      V8.lastFreeNew=t;
+      spawn(NEW_TYPES[Math.floor(Math.random()*3)]);
+    }
+  }
+  _loopV8(t);
+};
+
+/* ---------- start/end/refresh wrappers ---------- */
+const _startV8=startGame;
+startGame=function(opts){
+  opts=Object.assign({},opts||{});
+  const mode=opts.mode||G.mode;
+  if(mode==="daily"){
+    const ds=dateStr();
+    opts.mode="daily";
+    if(opts.seed===undefined)opts.seed=dailySeedFor(ds);
+    if(opts.stage===undefined)opts.stage=dailyStageFor(ds);
+    G.dailyDate=ds;V8.dailyDate=ds;V8.dailySeed=opts.seed;
+  }
+  _startV8(opts);
+  const th=applyTheme((G.mode==="arcade"||G.mode==="rescue")?1:(G.stage||1),
+    ["campaign","coop","daily"].includes(G.mode));
+  applySkinOutfit();
+  const pill=$("stagePill");
+  if(pill)pill.textContent=(G.mode==="daily"
+    ?"📅 每日 "+(G.dailyDate||dateStr()).slice(5).replace("-","/")
+    :pill.textContent)+"・"+th.name;
+  if(G.mode==="daily")
+    showToast("📅 每日挑戰：全員同局出怪，90 秒刷最高分！",2800);
+  V8.startedAt=performance.now();
+};
+window.__start=startGame;
+const _endV8=endGame;
+endGame=function(clear){
+  const was=G.state==="playing",mode=G.mode;
+  subtitle.classList.remove("on");clearTimeout(subtitleTimer);
+  const toastEl=$("toast");if(toastEl)toastEl.classList.remove("on");
+  _endV8(clear);
+  if(!was)return;
+  refreshDailyBtn();renderSkinBox();applySkinOutfit();
+  if(mode==="daily"){
+    const ds=G.dailyDate||dateStr();
+    const isClear=clear===true||G.clearFlag||G.life>0;
+    const prevBest=dailyBest(ds);
+    const best=Math.max(prevBest,G.score);
+    localStorage.setItem("kaijuDailyBest:"+ds,best);
+    V8.lastDaily={date:ds,score:G.score,kills:G.kills,clear:isClear,best};
+    localStorage.setItem("kaijuDailyLast",JSON.stringify(V8.lastDaily));
+    $("resultTitle").textContent=isClear?"DAILY CLEAR":"YOU DIED";
+    $("dailyLine").innerHTML="📅 "+ds+"<br>今日成績 <b>"+G.score.toLocaleString()
+      +"</b> 分・擊殺 "+G.kills+"<br>本機今日最佳 <b>"+best.toLocaleString()+"</b> 分"
+      +(G.score>=prevBest&&G.score>0?"・🎉 新紀錄！":"")
+      +"<br><small>同一天重打，出怪序列完全相同</small>";
+    dailyBox.classList.add("on");$("result").classList.add("dailyMode");dailyBox.scrollIntoView({block:"center"});
+    refreshDailyBtn();
+  }else{dailyBox.classList.remove("on");$("result").classList.remove("dailyMode");}
+};
+window.__endGame=endGame;
+const _refreshStageV8=refreshStageUI;
+refreshStageUI=function(){
+  _refreshStageV8();
+  const th=themeForStage(G.stage||1);
+  const hint=$("stageHint");
+  if(hint&&!hint.textContent.includes(th.name))
+    hint.textContent+="・"+th.name+"（每 3 關換場景）";
+  const clone=$("campaignStageHint");
+  if(clone&&!clone.textContent.includes(th.name))
+    clone.textContent+="・"+th.name;
+  refreshDailyBtn();
+};
+window.__refreshStageUI=refreshStageUI;
+
+/* version labels v7 -> v8 (keep __v7 object for compat) */
+document.querySelectorAll(".ver").forEach(e=>e.textContent="v8");
+const homeHi=$("homeHi");
+if(homeHi)homeHi.innerHTML=homeHi.innerHTML.replace("v7","v8");
+applyTheme(G.stage||1,false);
+applySkinOutfit();
+refreshStageUI();
+})();
+</script>
+<!--/v8-js-->
 </body>
 </html>

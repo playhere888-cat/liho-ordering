@@ -26,9 +26,10 @@ function buildSchedule(stage,seed,players){
   let t=1.0,i=0;const gap0=Math.max(1.35,2.5-stage*.12);
   while(t<63){
     if((t>28&&t<33)||(t>56&&t<60)){t+=.7;continue;}
-    const r=rnd();const type=r<.08?'gold':r<.20?'bomb':'normal';
-    const kind=['jumper','flyer','peeker'][Math.floor(rnd()*3)];
-    sch.push({id:++id,at:+t.toFixed(2),type,kind,azOff:sectors[i%sectors.length]+Math.round(rnd()*16-8),el:Math.round(rnd()*30-6),hp:kind==='peeker'?2:1,life:type==='gold'?5200:15000});
+    const r=rnd();
+    const type=r<.06?'gold':r<.14?'bomb':r<.20?'bomber':r<.26?'shield':(r<.30&&t>14)?'summoner':'normal';
+    const kind=type==='normal'||type==='gold'||type==='bomb'?['jumper','flyer','peeker'][Math.floor(rnd()*3)]:type;
+    sch.push({id:++id,at:+t.toFixed(2),type,kind,azOff:sectors[i%sectors.length]+Math.round(rnd()*16-8),el:Math.round(rnd()*30-6),hp:type==='shield'?3:type==='summoner'?4:type==='bomber'||kind==='peeker'?2:1,life:type==='gold'?5200:type==='bomber'?9000:type==='shield'?16000:type==='summoner'?18000:15000});
     i++;t+=gap0*(1-t/160)+rnd()*.55;
   }
   const bossHp=Math.round((16+stage*4)*(players>1?1+(players-1)*.7:1));
@@ -36,6 +37,14 @@ function buildSchedule(stage,seed,players){
   sch.push({id:++id,at:72,type:'normal',kind:'flyer',azOff:-35,el:14,hp:1,life:14000});
   sch.push({id:++id,at:77,type:'normal',kind:'jumper',azOff:35,el:0,hp:1,life:13000});
   sch.push({id:++id,at:82,type:'gold',kind:'gold',azOff:0,el:8,hp:1,life:5200});
+  for(const [at,type,hp,life,azOff] of [[9,'bomber',2,9000,-18],[14,'summoner',4,18000,16],[20,'shield',3,16000,-10]]){
+    if(!sch.some(m=>m.type===type&&m.at<=at+2)){
+      const slot=sch.find(m=>m.at>=at&&(m.type==='normal'||m.type==='bomb'));
+      if(slot)Object.assign(slot,{type,kind:type,hp,life,azOff});
+      else sch.push({id:++id,at,type,kind:type,azOff,el:4,hp,life});
+    }
+  }
+  sch.sort((a,b)=>a.at-b.at); sch.forEach((m,i)=>m.id=1001+i);
   return {schedule:sch,bossHp};
 }
 const rooms = new Map();
@@ -56,9 +65,34 @@ function startStage(room,stage){
   const built=buildSchedule(stage,seed,room.players.size);
   room.monsters=new Map(built.schedule.map(m=>[m.id,{...m,dead:false}]));
   room.bossHp=built.bossHp; room.playing=true;
-  clearTimeout(room.failTimer);
+  room.startedAt=Date.now(); room.nextId=5000;
+  for(const m of room.monsters.values()) if(m.type==='summoner') m.nextSummonAt=m.at+2.5;
+  clearTimeout(room.failTimer); clearInterval(room.tickTimer);
+  room.tickTimer=setInterval(()=>{
+    if(!room.playing){clearInterval(room.tickTimer);return;}
+    const elapsed=(Date.now()-room.startedAt)/1000;
+    for(const m of room.monsters.values()){
+      if(m.dead||m.at>elapsed) continue;
+      if(m.type==='bomber'&&elapsed>=m.at+m.life/1000){
+        m.dead=true; broadcast(room,{t:'detonate',mid:m.id}); continue;
+      }
+      if(m.type!=='boss'&&elapsed>=m.at+m.life/1000+2){m.dead=true;continue;}
+      if(m.type==='summoner'&&elapsed>=(m.nextSummonAt||Infinity)){
+        const alive=[...room.monsters.values()].filter(x=>!x.dead&&x.at<=elapsed&&elapsed<x.at+x.life/1000);
+        const minions=alive.filter(x=>x.minion).length;
+        if(minions<3&&alive.length<10){
+          const minion={id:++room.nextId,at:+elapsed.toFixed(2),type:'normal',kind:'jumper',
+            azOff:Math.max(-55,Math.min(55,m.azOff+(Math.random()*36-18))),
+            el:Math.round(Math.random()*20-4),hp:1,life:9000,minion:true,dead:false};
+          room.monsters.set(minion.id,minion);
+          broadcast(room,{t:'summon',monster:minion});
+          m.nextSummonAt=elapsed+4;
+        }else m.nextSummonAt=elapsed+1;
+      }
+    }
+  },1000);
   room.failTimer=setTimeout(()=>{
-    if(room.playing){room.playing=false;broadcast(room,{t:'stageFail',players:pubPlayers(room),teamScore:room.teamScore});}
+    if(room.playing){room.playing=false;clearInterval(room.tickTimer);broadcast(room,{t:'stageFail',players:pubPlayers(room),teamScore:room.teamScore});}
   }, 93000);
   broadcast(room,{t:'start',stage,schedule:built.schedule,bossHp:built.bossHp,players:pubPlayers(room)});
 }
@@ -91,15 +125,19 @@ function handle(ws,msg){
     const room=rooms.get(ws._room); if(!room||!room.playing) return;
     const m=room.monsters.get(msg.mid); const p=room.players.get(ws._playerId);
     if(!m||m.dead||!p) return;
+    if(m.type==='shield'&&!msg.headshot&&!msg.extra){
+      broadcast(room,{t:'hitResult',mid:m.id,hp:Math.max(0,m.hp),dead:false,blocked:true,by:p.id,teamScore:room.teamScore,players:pubPlayers(room)});
+      return;
+    }
     m.hp-=(msg.dmg||1);
     let dead=false;
     if(m.hp<=0){dead=true;m.dead=true;
-      const pts=(m.type==='bomb'?-300:m.type==='gold'?900:m.type==='boss'?3000:300)+(msg.headshot?250:0);
+      const pts=(m.type==='bomb'?-300:m.type==='gold'?900:m.type==='boss'?3000:m.type==='bomber'?450:m.type==='shield'?600:m.type==='summoner'?800:300)+(msg.headshot?250:0);
       p.score=Math.max(0,p.score+pts); room.teamScore+=Math.max(0,pts);
     }
     broadcast(room,{t:'hitResult',mid:m.id,hp:Math.max(0,m.hp),dead,by:p.id,teamScore:room.teamScore,players:pubPlayers(room)});
     if(dead&&m.type==='boss'){
-      room.playing=false;clearTimeout(room.failTimer);
+      room.playing=false;clearTimeout(room.failTimer);clearInterval(room.tickTimer);
       setTimeout(()=>broadcast(room,{t:'stageClear',players:pubPlayers(room),teamScore:room.teamScore}),500);
     }
   }else if(msg.t==='leave'){
